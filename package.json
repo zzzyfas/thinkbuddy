@@ -1,0 +1,12 @@
+{
+  "name": "thinkbuddy-v6-4",
+  "version": "6.4.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/dev.mjs",
+    "test:lan": "node scripts/dev.mjs --lan",
+    "test": "node --test scripts/classroom.test.mjs"
+  }
+}

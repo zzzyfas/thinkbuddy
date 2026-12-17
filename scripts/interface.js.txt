@@ -1,0 +1,1159 @@
+const C=Classroom;
+const KEY='thinkbuddy-student-v6', TKEY='thinkbuddy-teacher-v6';
+const entryQuery=new URLSearchParams(location.search);
+const invitedCode=(entryQuery.get('class')||'').trim().toUpperCase();
+const hasInvite=/^[A-F0-9]{8}$/.test(invitedCode);
+const stageTitles=['课堂导学','情境体验','独立思考','小组讨论','课堂交流','学习感悟','学习总结'];
+const learnerDefault={joined:false,nickname:'',petName:'',pet:'dragon',teamName:'',teamCode:'',
+  coins:0,sat:1,growth:0,lessonXp:0,owned:['bow','leaf'],equip:{head:null,neck:null,face:null},skin:'default',
+  inventory:{berry:0,bento:0},earned:{},completed:{},maxUnlocked:0,stage:0,guide:0,resultSeen:false,
+  lastAction:'领养了一颗宠物蛋',ledger:[],drafts:{},decay:{},reminders:true,reminded:[],reminderCount:0,
+  mode:'practice',online:null,practiceRoom:null,ownRecord:{},legacy:null};
+const teacherDefault={clockStart:null,pausedMs:0};
+const previous=load('thinkbuddy-v2.0',{});
+const earlierLook=load('thinkbuddy-teacher-v2.0',{});
+const carried={};
+if(previous.joined){
+  for(const k of ['nickname','petName','pet','coins','sat','growth','owned','equip','skin','inventory','ledger','reminders']){
+    if(previous[k]!==undefined)carried[k]=previous[k];
+  }
+  carried.legacy=[
+    ['v5 队伍',previous.teamName],['v5 独立初答',previous.initial],
+    ['v5 讨论贡献',previous.contrib],['v5 小组共答',previous.groupResult],['v5 课堂表达',previous.speaker],
+    ['v5 最终思考',previous.deep]
+  ].filter(([,content])=>content);
+}
+let s=load(KEY,{...clone(learnerDefault),...carried});
+let t=load(TKEY,teacherDefault);
+let view=s.joined?'class':'welcome', pick=s.pet, toastTimer, reaction=false, modalKind='';
+let teacherSession, teacherAccessToken='', teacherVerified=false, teacherData=null, studentData=null, teacherPanel='control';
+let referenceIndex=0,hintIndex=0,answerIndex=0,groupTab=0,exchangeTab=0;
+let modeChoice=hasInvite||entryQuery.get('mode')==='class'?'class':'practice';
+let lastError='',teacherError='',localForm={nickname:s.nickname,petName:s.petName,code:hasInvite?invitedCode:''},busy=false,polling=false,syncMessage='';
+let serverReady=location.protocol==='file:'?false:null,serverReason='',stageAt=Date.now(),lastInput=Date.now(),lessonMenu=false,reminderText='';
+let writeVersion=0,needsRender=false,pointerHeld=false,noRefreshUntil=0;
+let exchangeView='compose', reflectionView='compose', feedback='';
+let demoRoom=null,demoPanel='guide',teamNoticeInChat=false;
+try{
+  teacherSession=JSON.parse(sessionStorage.getItem('thinkbuddy-v6-teacher-session')||'null');
+  teacherAccessToken=sessionStorage.getItem('thinkbuddy-v63-teacher-access')||'';
+}catch{}
+const $=q=>document.querySelector(q);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const petDef=id=>PETS.find(p=>p.id===id)||PETS[0];
+const good=id=>GOODS.find(g=>g.id===id);
+const has=id=>s.owned.includes(id);
+
+const nextText=['完成导学，进入游戏','进入独立思考','进入小组讨论','进入课堂交流','进入学习感悟','查看学习总结'];
+const guideTitles=['认识左栏的三个功能','什么是纳什均衡？','怎样判断一个结果稳不稳定？','今天怎样学？'];
+function dataAttr(name,value){return 'data-'+name+'="'+esc(value)+'"';}
+function actionButton(label,action,value,chosen=false,disabled=false){
+  return btn(label,action,'outline'+(chosen?' sel':''),dataAttr('value',value)+' aria-pressed="'+chosen+'" '+(disabled?'disabled':''));
+}
+function tabs(names,index,action,label){
+  return '<div class="v6-tabs" role="group" aria-label="'+esc(label)+'">'+names.map((name,i)=>actionButton(esc(name),action,i,index===i)).join('')+'</div>';
+}
+function reportError(message,teacher=false){
+  if(teacher)teacherError=message;else lastError=message;
+}
+function errors(teacher=false){
+  const message=teacher?teacherError:lastError;
+  return '<p class="inline-problem" id="'+(teacher?'teacher-problem':'student-problem')+'" role="status"'+(!message?' hidden':'')+'>'+esc(message)+'</p>';
+}
+function clearError(){lastError='';teacherError='';feedback='';}
+function stageHeading(k,title,sub=''){
+  return '<div class="v6-heading"><div class="v6-kicker">'+(k+1)+' / 7　'+stageTitles[k]+'</div><h1>'+title+'</h1>'+(sub?'<p>'+sub+'</p>':'')+'</div>';
+}
+function panel(title,body,cls=''){
+  return '<section class="v6-card '+cls+'">'+(title?'<h2>'+title+'</h2>':'')+body+'</section>';
+}
+function statusCard(heading,detail,cls=''){
+  return '<div class="v6-status '+cls+'" role="status"><strong>'+heading+'</strong><p>'+detail+'</p></div>';
+}
+function draft(field,fallback=''){return s.drafts[field]??fallback;}
+function textBox(field,label,placeholder,fallback='',max=450,guide=''){
+  const id='write-'+field;
+  return '<div class="v6-field"><label for="'+id+'">'+label+'</label>'
+    +(guide?'<p class="writing-guide" id="'+id+'-guide">'+guide+'</p>':'')
+    +'<textarea id="'+id+'" class="field" data-draft="'+field+'" maxlength="'+max+'" '+(guide?'aria-describedby="'+id+'-guide" ':'')+'placeholder="'+esc(placeholder)+'">'+esc(draft(field,fallback))+'</textarea></div>';
+}
+function successLine(){
+  return feedback?'<p class="save-feedback" role="status">'+esc(feedback)+'</p>':'';
+}
+function learningPetHint(step){
+  if(!s.reminders)return '';
+  const lines={
+    own:['先别急着写结论。把别队的选择固定，比较一下本队留下与改选的得分。','先判断单独改选会怎样，再想一个能让各队放心联合的办法。'],
+    group:['把小组同意的判断写下来，再加一条大家核对过的收益依据。','说清你们更想达到哪种结果，再写一个让大家愿意配合的办法。'],
+    review:['读完同学的理由，指出哪一步清楚，或哪一处还可以补。'],
+    post:['发出你的判断前，想一想能用哪个分数或例子说明它。'],
+    reflection:['挑一件你现在能解释的事，用自己的话说给我听。']
+  };
+  const reward={own:'保存两道初答可赚 4 金币',group:'完成小组共答可赚 1 金币',review:'完成互评可赚 4 金币',
+    post:'首次发帖可赚 1 金币',reflection:'首次保存感悟可赚 4 金币'};
+  return '<aside class="pet-writing-hint"><div class="pet-bubble"><strong>'+esc(s.petName||'小伙伴')+'给你的作答提示</strong><p>'+lines[step][Math.min(answerIndex,lines[step].length-1)]+'</p><small>'+reward[step]+'，可以买食物或装备。</small></div>'+pcanvas('current','hint-pet')+'</aside>';
+}
+function shortField(name,label,placeholder,opts={}){
+  const value=opts.secret?'':localForm[name]||'';
+  return '<label class="v6-field">'+label+'<input class="field" data-form="'+name+'" type="'+(opts.secret?'password':'text')+'" autocomplete="'+(opts.secret?'current-password':'off')+'" maxlength="'+(opts.max||40)+'" placeholder="'+esc(placeholder)+'" value="'+esc(value)+'"></label>';
+}
+function seqNext(i,relabel=''){
+  return '<div class="v6-actions">'+(i>0?btn('返回上一阶段','step-back','outline'):'')
+    +(s.completed[i]&&i<6?btn(relabel||nextText[i],'step-next'):'')+'</div>';
+}
+function petLine(){
+  if(s.growth<2)return s.growth===0?'等你投出一票，我就有力气敲敲蛋壳啦。':'咚咚！我在等这轮结果，蛋壳已经松动啦。';
+  if(s.sat<=1)return '咕噜……'+(s.petName||petDef(s.pet).name)+'想吃一口莓果。参与课堂攒金币，再来小屋找我吧！';
+  const participation=Object.keys(s.earned).filter(key=>/:(answer|review|group|reflect)$/.test(key)).length;
+  if(s.growth>=3&&participation>=2)return '你的每一个好问题，我都记得。今天我又长大一点啦！';
+  if(s.sat===3)return '肚子暖暖的！我准备好陪你想下一题啦。';
+  return '我出来啦！我想听听你刚才为什么那么选。';
+}
+function petStatus(){return s.growth<2?(s.growth===1?'破壳中':'待孵化'):(s.sat<=1?'肚子饿了':s.growth>=3?'成长形态':'活力满满');}
+function petSpeech(){
+  return '<p class="pet-bubble" data-pet-speech aria-live="polite">'+esc(reminderText||petLine())+'</p>';
+}
+function petCard(){
+  const hungry=s.growth>=2&&s.sat<=1;
+  return '<section class="panel petpanel v6-pet '+(hungry?'pet-hungry':'')+'">'
+    +'<div class="petstage">'+pcanvas('landscape','landscape')
+    +petSpeech()
+    +pcanvas('current','petart '+(hungry?'hungry':'')+(reaction?' react':''))+'</div><div class="petfoot">'
+    +'<div class="between"><div><div class="petname">'+esc(s.petName||'我的伙伴')+'</div><div class="small">'+petStatus()+'</div></div><span class="tag">'+s.coins+' 金币</span></div>'
+    +'<div class="petmetrics"><div><div class="meterline"><span>'+(s.growth<2?'爱心':'饱食度')+'</span><span>'+s.sat+'/3</span></div><div class="meter '+(hungry?'hunger':'')+'"><div style="width:'+s.sat/3*100+'%"></div></div></div>'
+    +'<div><div class="meterline"><span>本课经验</span><span>'+s.lessonXp+' XP</span></div><div class="meter growth"><div style="width:'+Math.min(100,25*s.lessonXp)+'%"></div></div></div></div>'
+    +'<div class="quickfeed">'+btn(s.growth<2?'补充营养 · 2 金币':'买莓果并喂 · 2 金币','quickfeed','primary')
+    +btn(view==='house'?'回课堂':'去小屋','nav','outline',dataAttr('value',view==='house'?'class':'house'))+'</div><p class="tiny">'+esc(s.lastAction)+'</p></div></section>';
+}
+function header(){
+  const teacherViewOpen=['teacher','teacher-auth','teacher-demo'].includes(view);
+  return '<header class="top v6-top"><div class="brand"><span class="logo">'+pcanvas('logo')+'</span>思伴 <span class="release">v'+C.version+'</span></div><div class="top-actions">'
+    +(s.joined&&!teacherViewOpen?btn('看宠物 · '+s.coins+' 金币','show-pet','outline'):'')
+    +btn(teacherViewOpen?'返回学生端':location.protocol==='file:'?'教师演练':'教师端',teacherViewOpen?'student':'teacher','ghost')+'</div></header>';
+}
+function connectionDetail(){
+  if(location.protocol==='file:')return '这个 HTML 可以独立演练。联机时请打开主持人在电脑上启动的课堂网址。';
+  if(serverReason==='version')return '网页和班级服务版本不同，请使用同一版本的课堂网址。';
+  if(['setup','teacher-setup','classroom-storage'].includes(serverReason))return '网页已加载，班级服务正在等待主持人配置。';
+  return '请向主持人确认班级服务正在运行，然后重试。';
+}
+function connectionStatus(){
+  if(serverReady===true)return '<p class="connection-note is-ready" role="status">联机课堂已连接</p>';
+  if(serverReady===null)return '<p class="connection-note" role="status">正在检查联机课堂服务…</p>';
+  return '<p class="connection-note" role="status">'+(location.protocol==='file:'?'单机演练版':'联机课堂未连接')+'</p>';
+}
+function welcome(){
+  const petOptions=PETS.map(p=>'<button class="pet-option '+(pick===p.id?'chosen':'')+'" '+dataAttr('action','pick')+' '+dataAttr('value',p.id)
+    +' aria-pressed="'+(pick===p.id)+'">'+pcanvas('species-'+p.id)+'<strong>'+p.egg+'</strong><span class="small">'+p.desc+'</span></button>').join('');
+  const route=modeChoice==='class'&&serverReady!==true
+    ?statusCard(serverReady===null?'正在检查班级服务':'联网班级暂不可用',serverReady===null?'服务连接后即可输入课程码。':connectionDetail())
+      +(serverReady===false&&location.protocol!=='file:'?btn('重试联机','check-service','outline'):'')
+    :modeChoice==='class'
+    ?shortField('code','课程码','输入老师发布的 8 位课程码',{max:8})
+      +'<p class="small">老师创建课程后会发给你。入课后，再建立或加入小组。</p>'
+    :'<div class="v6-status"><strong>个人演练</strong><p>领蛋后先认识示例队友，再进入课堂导学。</p></div>';
+  return '<main class="hero-landing v6-landing"><section class="hero-copy"><div class="v6-kicker">校园创意展 · 约 20 分钟</div><h1>让我们一起<br>开始学习吧</h1><div class="hero-art">'+pcanvas('landscape','landscape')+pcanvas('hero','petart')+'</div></section>'
+    +'<section class="panel onboard stack"><div class="onboard-heading"><h2>领养你的伙伴</h2>'+connectionStatus()+'</div>'
+    +'<div class="v6-tabs" role="group" aria-label="体验方式">'+actionButton('加入班级','mode','class',modeChoice==='class')
+    +actionButton('个人演练','mode','practice',modeChoice==='practice')+'</div>'
+    +'<p>选一颗蛋，完成一轮策略游戏后孵化。</p><div class="pet-options">'+petOptions+'</div>'
+    +btn('随机选一颗','random','outline')
+    +'<div class="inputrow">'+shortField('nickname','课堂昵称','如：小林',{max:16})+shortField('petName','宠物名字（可选）','如：布丁',{max:12})+'</div>'
+    +route+errors()+btn(modeChoice==='class'&&serverReady===true?'领蛋并加入班级':'领蛋并开始演练',modeChoice==='class'&&serverReady===true?'join':'practice-start','primary joinbtn',busy?'disabled':'')
+    +(storageError?'<p class="small">当前浏览器无法保存离线记录。</p>':'')+'</section></main>';
+}
+function lessonPlan(){
+  return '<ol class="v6-plan">'+C.steps.map(([title,time,desc])=>'<li><div><strong>'+title+'</strong><span>'+time+'</span></div><p>'+desc+'</p></li>').join('')+'</ol>';
+}
+function definition(){
+  return '<p>在一个策略组合中，给定其他参与者的策略，每位参与者采取的都是自己的最佳回应。存在这种相互最佳回应时，该组合构成纯策略纳什均衡。</p>'
+    +'<p class="v6-formula" aria-label="原收益至少等于任一单方改选后的收益">uᵢ(sᵢ*, s₋ᵢ*) ≥ uᵢ(sᵢ, s₋ᵢ*)</p>'
+    +'<p class="small">s₋ᵢ* 表示其他参与者的策略，sᵢ 是本方能改选的任一策略。收益一样也满足条件。</p>'
+    +'<p class="small">阅读 <a href="https://doi.org/10.1073/pnas.36.1.48" target="_blank" rel="noopener noreferrer">Nash（1950）</a> 与 <a href="https://ocw.mit.edu/courses/14-126-game-theory-spring-2016/" target="_blank" rel="noopener noreferrer">MIT 博弈论讲义</a></p>';
+}
+function plainDefinition(){
+  return '<ol class="lesson-list"><li><strong>固定别队。</strong>先假设其他队的选择都不变。</li><li><strong>只换本队。</strong>比较留下和独自改选的分数。</li><li><strong>各队都检查。</strong>有一队能靠换选择多得分，原结果就不稳定。</li></ol>';
+}
+function guidePage(){
+  const pages=[
+    '<div class="v6-tour"><article><strong>课堂</strong><p>了解概念、玩一局，再写出自己的判断。</p></article><article><strong>宠物小屋</strong><p>用参与所得的金币买食物、给宠物换装。</p></article><article><strong>思考记录</strong><p>回看个人初答、小组共答和课后收获。</p></article></div>',
+    definition(),
+    plainDefinition()+'<div class="v6-status"><strong>一个小例子</strong><p>两队都选方案甲，每队得 4。若你队独自换成方案乙，只得 2。把这个比较也对另一队做一次，就能判断目前选择是否稳定。</p></div>',
+    lessonPlan()
+  ];
+  return stageHeading(0,'认识纳什均衡')
+    +panel(s.guide===0?'<span class="tour-desktop"><i aria-hidden="true"></i>认识左栏的三个功能</span><span class="tour-mobile"><i aria-hidden="true"></i>认识底栏的三个功能</span>':guideTitles[s.guide],'<div class="v6-kicker">导学 '+(s.guide+1)+' / '+pages.length+'</div>'+pages[s.guide])
+    +'<div class="v6-actions">'+(s.guide>0?btn('上一页','guide-back','outline'):'')
+    +btn(s.guide<pages.length-1?'继续导学':'进入策略游戏',s.guide<pages.length-1?'guide-next':'guide-complete')+'</div>';
+}
+function rulesCard(){
+  return '<div class="v6-rules"><p>校园创意展可以独立办展台，也可以和其他队联合布展。</p>'
+    +'<dl><div><dt>联合布展</dt><dd>至少两队选联合，每队 <strong>5 分</strong>；只有一队选，得 <strong>1 分</strong>。</dd></div>'
+    +'<div><dt>独立布展</dt><dd>始终 <strong>3 分</strong>。</dd></div></dl>'
+    +'<p class="small">每人一票，组内多数决定策略。票数相同选独立。3 分是结算基准，高于 3 分为胜，低于 3 分为负，得 3 分为平。</p></div>';
+}
+function resultsTable(result){
+  if(!result)return '<p>策略回合结束后可看本班结果。</p>';
+  return '<div class="tablewrap v6-table"><table><thead><tr><th scope="col">队伍</th><th scope="col">策略</th><th scope="col">分数 / 金币</th></tr></thead><tbody>'
+    +result.teams.map(team=>'<tr><th scope="row">'+esc(team.name)+'</th><td>'+esc(C.choices[team.choice]||'未投票')+'<br><small>联 '+team.joint+' · 独 '+team.solo+'</small></td><td>'+(team.choice?team.points:'—')+'</td></tr>').join('')
+    +'</tbody></table></div><p class="small">选联合 '+result.jointCount+' 队 · 全班总分 '+result.total+'</p>';
+}
+function currentInfo(){return s.mode==='practice'&&s.practiceRoom?C.snapshot(s.practiceRoom,false,s.practiceRoom.members.practice):studentData;}
+function roundPage(info){
+  const me=info?.me;
+  if(!info)return stageHeading(1,'校园创意展')+statusCard('正在连接班级',esc(syncMessage||'连上后可查看当前回合。'))+btn('重试同步','sync','outline');
+  const heading=stageHeading(1,'校园创意展',info.result?'查看班级结算，再开始独立思考。':'先看两种策略的得分，再投出你自己的一票。')
+    +'<aside class="pet-writing-hint round-pet" aria-label="课堂伙伴">'+petSpeech()+pcanvas('current','hint-pet')+'</aside>';
+  if(!me?.team)return heading+panel('先找到你的队伍',
+    '<p>建立小组或加入同学已建的小组，教师就能看到组队结果。</p>'+btn('去我的小组','nav','primary',dataAttr('value','team')))+seqNext(1);
+  if(info.result){
+    const team=info.result.teams.find(x=>x.id===me.team);
+    if(!team)return heading+statusCard('暂无本队结果','请回到「我的小组」确认入组状态。')+seqNext(1);
+    const outcome=C.outcomes[team.key];
+    const eligible=me.vote||me.catchup;
+    const lead=eligible?statusCard(me.catchup?'补学完成':esc(outcome?.label||'本队已结算'),
+      me.catchup?'你获得 1 点孵化经验。':'本队获得 '+team.points+' 金币和 '+team.xp+' 点孵化经验。')
+      :statusCard('本轮投票已结束','补答一道规则题就能孵化并继续，班级分数按现场投票保留。');
+    const catchup='<label class="v6-field">如果只有你队选择联合，你队得几分？<input type="number" inputmode="numeric" class="field" data-form="catchup" value="'+esc(localForm.catchup||'')+'"></label>'+btn('提交补学','catchup');
+    return heading+panel('阶段二 · 结算',lead+(s.resultSeen?resultsTable(info.result):'<p class="small">每分换 1 金币。有效参与本轮即能孵化。</p>')
+      +errors()+(!eligible?catchup:s.resultSeen?'':btn('查看结果，迎接宠物','round-read')))
+      +seqNext(1);
+  }
+  const count=info.teams.reduce((sum,x)=>sum+x.count,0);
+  const disabled=info.phase!=='voting';
+  const voteButtons=Object.entries(C.choices).map(([value,label])=>'<button type="button" class="v6-strategy '+(me.vote===value?'sel':'')+'" data-action="vote" '+dataAttr('value',value)+' aria-pressed="'+(me.vote===value)+'" '+(disabled?'disabled':'')+'><strong>'+label+'</strong><span>'+(value==='joint'?'成行得 5 分，落单得 1 分':'稳拿 3 分')+'</span></button>').join('');
+  return heading+panel('阶段一 · 投票',rulesCard()
+    +(disabled?statusCard('等老师开放投票','已加入 '+count+' 人，可先读游戏规则。')
+      :me.vote?statusCard('已投 '+esc(C.choices[me.vote]),'已有 '+info.submitted+' / '+count+' 人投票。投票结束前仍可改选。'):'')
+    +'<div class="v6-strategies">'+voteButtons+'</div>'+errors()
+    +(s.mode==='practice'?'<p class="small">这一轮的同伴为演练样例。投票后系统会结算。</p>':
+      '<p class="small">未结算前，其他队伍的票不会显示。</p>'))
+    +seqNext(1);
+}
+function reference(info,forGroup=false){
+  const names=forGroup?['知识点','游戏规则','本局结果']:['知识点','本局结果'];
+  const bodies=forGroup?[plainDefinition(),rulesCard(),resultsTable(info?.result)]:[plainDefinition(),resultsTable(info?.result)];
+  const current=Math.min(referenceIndex,names.length-1);
+  return '<details class="v6-reference" '+(localForm.referenceOpen?'open':'')+'><summary>翻看参考卡</summary>'
+    +tabs(names,current,'reference','参考卡页签')+bodies[current]+'</details>';
+}
+function pairForm(prefix,answers){
+  const q=C.questions[answerIndex];
+  const field=prefix+answerIndex;
+  const stored=answers?.[answerIndex];
+  const labels=C.questions.map((question,i)=>question.name+(answers?.[i]?' ✓':''));
+  const guide=answerIndex===0
+    ?'写一句判断，再写留下和单独改选的收益比较。可以用「我认为……，因为留下得……，改选得……」。'
+    :'先说是否稳定和哪种结果更好，再提一个让各队敢联合的办法。可以用「……更好。我建议……，这样各队就能……」。';
+  return tabs(labels,answerIndex,'answer-tab','题目')
+    +'<p class="small">已保存 '+(answers||[]).filter(Boolean).length+' / 2 题。每次保存当前显示的一题。</p>'
+    +'<h2>'+q.title+'</h2><p>'+q.help+'</p>'
+    +learningPetHint(prefix)
+    +textBox(field,prefix==='own'?'我的回答':'小组共同答案','用自己的话写判断和依据',stored||'',450,guide);
+}
+function aiHint(){
+  const hints=[
+    '先在草稿里写一个判断，或者说明你卡在比较哪两种选择。复制后，AI 会先帮你找一个可以自己验证的下一步。',
+    '把其他队写成一列，再画出本队改选前后两行。人数只在你队改选联合时发生变化。',
+    '全班分数更高只说明大家合起来收益更高。要检验稳定，还要问一队能否在其他队不动时多得分。'
+  ];
+  return '<details class="v6-reference" '+(localForm.hintOpen?'open':'')+'><summary>卡住了，给我一点提示</summary>'
+    +tabs(['问 AI','比较收益','检验稳定'],hintIndex,'hint-tab','提示类型')+'<p>'+hints[hintIndex]+'</p>'
+    +(hintIndex===0?textBox('aiBlock','我想弄清的步骤（可填写）','如：我不确定这时候共有几队联合','',130)+btn('复制带上下文的 AI 引导词','copy-ai','outline'):'')+'</details>';
+}
+function independentPage(info){
+  return stageHeading(2,'先写下你的判断','两题初答供组员互评和教师指导。可以先写自己的判断，再补上理由。')
+    +reference(info)+panel('',pairForm('own',info?.me?.answerParts||info?.me?.answers)
+      +errors()+successLine()+btn('保存'+C.questions[answerIndex].name,'answer'))
+    +aiHint()+seqNext(2);
+}
+function reviewWidget(info){
+  if(!info?.me?.answers)return statusCard('等待加载初答','可返回独立思考查看已经提交的两道题。');
+  const others=info.peers.filter(peer=>peer.id!==info.me.id&&peer.answers);
+  if(!others.length)return statusCard('等待组员提交初答','有人提交后，就能在这里阅读并给建议。');
+  const target=others.find(p=>p.id===localForm.peer)||others[0];
+  const q=Number(localForm.reviewQ||0);
+  const old=info.ownReviews.find(rev=>rev.target===target.id);
+  return '<div class="v6-peer-grid">'+others.map(p=>actionButton(esc(p.name), 'peer',p.id,p.id===target.id)).join('')+'</div>'
+    +tabs(['理解题','思辨题'],q,'review-q','组员答案')
+    +'<h3>'+C.questions[q].title+'</h3><blockquote class="v6-quote">'+esc(target.answers[q])+'</blockquote>'
+    +'<label class="v6-field">依据清楚吗？<select class="field" data-form="score"><option value="">先选一个等级</option>'
+    +[[1,'1 · 有判断，缺少依据'],[2,'2 · 有理由，可以再核对收益'],[3,'3 · 判断与收益依据都清楚']].map(([id,label])=>
+      '<option value="'+id+'" '+(Number(localForm.score??old?.score)===id?'selected':'')+'>'+label+'</option>').join('')+'</select></label>'
+    +learningPetHint('review')
+    +textBox('review-'+target.id+'-'+q,'给这位同学一条具体建议','写下一条具体建议',old?.q===q?old.note:'',300,
+      '先选「依据清楚吗」的等级，再指出一处能核对或补充的地方。例如「可以补上改选后的分数」。')
+    +btn(old?'更新这条互评':'提交互评','review','primary',dataAttr('value',target.id))
+    +(info.receivedReviews.length?'<details class="v6-reference"><summary>我收到的建议（'+info.receivedReviews.length+'）</summary>'
+      +info.receivedReviews.map(r=>'<p><strong>'+esc(r.name)+'</strong> · '+C.questions[r.q].name+' · '+r.score+' 分</p><blockquote class="v6-quote">'+esc(r.note)+'</blockquote>').join('')+'</details>':'');
+}
+function roleWidget(info){
+  if(!info?.peers)return '<p>等待班级数据。</p>';
+  const namesOf=role=>info.peers.filter(peer=>peer.role===role);
+  return '<p>按当前人数分工。关键角色需各有一人：主持人、记录员、自由讨论者。</p><div class="v6-pick-roles">'
+    +C.allowedRoles(info.peers.length).map(role=>{
+      const taken=namesOf(role),cap=C.roleCapacity(info.peers.length,role);
+      return '<div class="v6-role"><div><strong>'+C.roleNames[role]+'</strong><p class="small">'+C.roleHints[role]+'</p><p class="small">'+(taken.length?taken.map(p=>esc(p.name)).join('、'):'空位')+' · '+taken.length+'/'+cap+'</p></div>'
+        +actionButton(info.me.role===role?'取消角色':'选择', 'role',info.me.role===role?'':role,info.me.role===role,info.me.role!==role&&taken.length>=cap)+'</div>';
+    }).join('')+'</div><p class="small">'+info.peers.filter(p=>p.role).length+' / '+info.peers.length+' 人已选角色。</p>';
+}
+function groupWidget(info){
+  if(!info?.me)return '<p>等待组内数据。</p>';
+  const shared=info.group;
+  const both=C.questions.map((q,i)=>'<article><h3>'+q.name+'</h3><p>'+q.title+'</p>'+(shared?'<blockquote class="v6-quote">'+esc(shared.answers[i])+'</blockquote>':'')+'</article>').join('');
+  if(info.me.role!=='scribe')return both+(shared?'<p class="small">由记录员 '+esc(shared.by)+' 提交</p>':statusCard('等待记录员提交','讨论时可先查看队友初答。提交后每位组员都能在这里阅读。'))
+    +(s.mode==='practice'&&info.me.role&&!shared?btn('查看示例记录员的共答','sample-group','outline'):'');
+  return pairForm('group',info.groupParts||shared?.answers)
+    +'<p class="small">先完成一次互评，再由记录员逐题保存。两题齐后全组可见。</p>'
+    +btn('保存小组'+C.questions[answerIndex].name,'group');
+}
+function discussionPage(info){
+  const tabsList=['互评初答','选择角色','小组共答'];
+  return stageHeading(3,'一起检查两道题','先评一份组员的初答，再分工讨论。记录员汇总两题，大家都能看到结果。')
+    +'<div class="v6-actions">'+btn('查看队友与组内留言','nav','outline',dataAttr('value','team'))+'</div>'
+    +reference(info,true)+tabs(tabsList,groupTab,'group-tab','讨论步骤')
+    +panel(tabsList[groupTab],[reviewWidget,roleWidget,groupWidget][groupTab](info)+errors()+successLine())
+    +(groupTab<2?'<div class="v6-actions">'+btn(groupTab===0?'去选择角色':'去小组共答','group-tab','outline',dataAttr('value',groupTab+1))+'</div>':'')
+    +seqNext(3);
+}
+function feedRows(posts,me,action,kind){
+  if(!posts.length)return '<p class="v63-empty">还没有公开的'+kind+'。发布后，班内同学就能在这里看到。</p>';
+  return '<div class="v6-feed">'+posts.map(post=>{
+    const mine=(post.author||post.id)===me?.id;
+    const label=post.liked?'已点赞':mine?'我的'+kind:'点赞';
+    return '<article class="v6-post"><div class="between"><strong>'+esc(post.name)+'</strong>'
+      +(C.questions[post.q]?'<span class="small">'+C.questions[post.q].name+'</span>':'')+'</div><p>'+esc(post.text)+'</p>'
+      +btn(label+' · '+post.count,action,'outline',dataAttr('value',post.id)+' '+(mine||post.liked?'disabled':''))+'</article>';
+  }).join('')+'</div>';
+}
+function exchangePage(info){
+  const me=info?.me;
+  if(!me?.canExchange)return stageHeading(4,'分享你的判断')
+    +statusCard('还差一个小组任务','请先完成一次互评、选好个人角色并阅读共答。')+seqNext(4);
+  const phaseTabs='<div class="v63-process" aria-label="交流顺序">'
+    +actionButton('1  分享与发言','exchange-tab',0,exchangeTab===0)
+    +actionButton('2  应用检验','exchange-tab',2,exchangeTab===2)+'</div>';
+  const heading=stageHeading(4,'分享你的判断');
+  if(exchangeTab===2){
+    return heading+phaseTabs+panel('应用检验','<p>选一项。答错可以重试，答对后可进入学习感悟。</p>'
+      +'<h3>'+C.quiz.title+'</h3><div class="v6-quiz">'+C.quiz.options.map(([id,text])=>actionButton(text,'quiz',id,me.quizChoice===id)).join('')+'</div>'
+      +(me.quizChoice===C.quiz.correct?statusCard('判断正确',C.quiz.explain):me.quizChoice?statusCard('再想一步','试着固定甲和乙，比较丙队单独改选前后的收益。'):'')
+      +errors())+seqNext(4);
+  }
+  const speak=me.selected
+    ?statusCard('老师选中了你','准备读出你的判断和一条收益依据。已获得 2 金币。')
+    :'<div class="v63-speak-card"><div><h2>举手分享</h2><p>'
+      +(me.hand?(s.mode==='practice'?'已举手。可模拟一次教师点名。':'已举手 · 等老师点名，等待时也可以做应用检验。'):'想口头分享讨论结论，可以举手。老师选中后获得 2 金币。')
+      +'</p></div><div class="v6-actions">'+btn(me.hand?'取消举手':'✋  举手发言','hand',me.hand?'outline':'primary','aria-pressed="'+me.hand+'"')
+      +(s.mode==='practice'&&me.hand?btn('模拟教师点名','practice-select','outline'):'')+'</div></div>';
+  const question=Number(localForm.postQ||0), posts=info.posts;
+  const old=posts.find(post=>(post.author||post.id)===me.id&&post.q===question);
+  const write=tabs(C.questions.map(q=>q.name),question,'post-q','观点对应的问题')
+    +'<h3>'+C.questions[question].title+'</h3>'+learningPetHint('post')
+    +textBox('post'+question,'我对问题的想法','写下想公开的观点',old?.text||'',300,'选一道题，先说判断，再补一条收益证据或协调理由。发布后全班可见。')
+    +'<div class="v6-actions">'+btn(old?'更新这条观点':'发布到班级','post')+'<span class="small">首次发布 +1 金币</span></div>';
+  return heading+phaseTabs+speak
+    +panel('班级观点','<div class="v63-subnav">'+actionButton('写观点','exchange-view','compose',exchangeView==='compose')
+      +actionButton('看班级观点（'+posts.length+'）','exchange-view','feed',exchangeView==='feed')+'</div>'
+      +(exchangeView==='feed'?feedRows(posts,me,'like','观点'):write)+errors()+successLine())
+    +'<div class="v6-actions">'+btn('去做应用检验','exchange-tab','primary',dataAttr('value',2))+'</div>'
+    +'<p class="small">口头和书面都可以参与。发帖、点赞和举手均可选。</p>'+seqNext(4);
+}
+function reflectionPage(info){
+  const me=info?.me,posts=info?.reflections||[];
+  const publicPost=posts.find(post=>(post.author||post.id)===me?.id);
+  return stageHeading(5,'经过今天的学习，你有什么收获？')
+    +panel('学习感悟','<div class="v63-subnav">'+actionButton('写我的感悟','reflection-view','compose',reflectionView==='compose')
+      +actionButton('看班级感悟（'+posts.length+'）','reflection-view','feed',reflectionView==='feed')+'</div>'
+      +(reflectionView==='feed'?feedRows(posts,me,'reflection-like','感悟'):
+        learningPetHint('reflection')+textBox('reflection','我的收获','写一个具体收获或疑问',me?.reflection||'',450,
+          '可写「我原来以为……，现在能解释……」，或举一次你会怎样判断的例子。写一句具体的就够。')
+        +'<div class="v6-actions">'+btn(me?.reflection?'更新私人记录':'保存到思考记录','reflection')
+        +btn(publicPost?'更新班级感悟':'发布到班级','reflection-post','outline')+'</div>'
+        +'<p class="small">私人记录仅自己可见。发布的版本班内可见，收到同伴点赞可获得金币。'+(publicPost?' 班级已显示你最近发布的版本。':'')+'</p>')
+      +errors()+successLine())+seqNext(5);
+}
+function archiveRows(){
+  const r=s.ownRecord||{};
+  return [['个人理解题',r.answers?.[0]],['个人思辨题',r.answers?.[1]],
+    ['收到的互评',r.reviews?.map(x=>x.name+'：'+x.note).join('\n')],['小组理解题',r.group?.[0]],
+    ['小组思辨题',r.group?.[1]],['课堂表达',r.post],['收获',r.reflection]].filter(([,value])=>value);
+}
+function recordsMarkup(rows){
+  return rows.length?rows.map(([label,value])=>'<article class="v6-post"><h3>'+esc(label)+'</h3><p>'+esc(value)+'</p></article>').join('')
+    :'<p>提交初答后，这里会留下你的思考。</p>';
+}
+function recordView(){
+  return '<div class="v6-heading"><h1>思考记录</h1><p>回看从个人判断到课堂收获的一路变化。</p></div>'
+    +panel('课堂成长卡',recordsMarkup(archiveRows())+(s.legacy?.length?'<details class="v6-reference"><summary>上一版课堂记录</summary>'+recordsMarkup(s.legacy)+'</details>':'')
+      +'<div class="v6-actions">'+btn('下载思考卡','download')+btn('复制','copyrecord','outline')+btn('打印 / 存为 PDF','print','outline')+'</div>');
+}
+function recordText(){
+  return ['思伴课堂成长卡',s.nickname+' · '+s.teamName,'宠物 '+s.petName,'本课经验 '+s.lessonXp+' XP','',
+    ...archiveRows().flatMap(([label,value])=>[label,value,'']),...(s.legacy||[]).flatMap(([label,value])=>[label,value,''])].join('\n');
+}
+function summaryPage(){
+  return stageHeading(6,'今天的课堂结束啦')
+    +panel('宠物来信','<div class="v6-mail">'+pcanvas('current','v6-mail-pet')+'<div><h3>'+esc(s.petName)+'</h3><p>'+esc(petLine())+'</p><p class="small">本课获得 '+s.lessonXp+' 点经验 · '+petStatus()+'</p></div></div>')
+    +'<div class="v6-actions">'+btn('查看思考记录','nav','primary',dataAttr('value','record'))+btn('去宠物小屋','nav','outline',dataAttr('value','house'))+'</div>';
+}
+function classView(){
+  const info=currentInfo();
+  const stage=[guidePage,roundPage,independentPage,discussionPage,exchangePage,reflectionPage,summaryPage][s.stage]||guidePage;
+  const teamLabel=info?.peers?.length?'我的小组 · '+info.peers.length+' 人':'我的小组';
+  const menu='<div class="v6-stage"><div class="between"><span>'+esc(s.teamName)+(s.mode==='practice'?' · 个人演练':' · 班级 '+esc(s.teamCode))+'</span>'
+    +'<div class="v6-actions">'+btn(teamLabel,'nav','outline team-link',dataAttr('value','team'))
+    +btn('课堂进度','stage-menu','ghost','aria-expanded="'+lessonMenu+'"')+'</div></div>'
+    +(syncMessage&&s.mode==='class'?'<p class="small" role="status">'+esc(syncMessage)+'</p>':'')
+    +(lessonMenu?'<div class="v6-tabs" aria-label="课堂阶段">'+stageTitles.map((title,i)=>actionButton(title,'stage',i,s.stage===i,i>s.maxUnlocked)).join('')+'</div>':'')+'</div>';
+  return menu+'<div class="v6-lesson-grid '+(s.stage===0||s.stage===6?'lesson-alone':'')+'"><section class="v6-main-task">'+stage(info)+'</section>'
+    +(s.stage>0&&s.stage<6?'<aside class="v6-pet-column" aria-label="宠物状态">'+petCard()+'</aside>':'')+'</div>';
+}
+const formNames=['待孵化','破壳中','已孵化','成长形态'];
+function sharedPet(species,name){
+  return {species,name,growth:s.growth,hungry:s.growth>=2&&s.sat<=1};
+}
+function memberPet(profile){
+  const petInfo=profile||{species:'dragon',name:'小伙伴',growth:0,hungry:false};
+  const status=petInfo.growth>=2?(petInfo.hungry?'肚子饿了':petInfo.growth===2?'活力满满':'成长形态'):formNames[petInfo.growth];
+  return pcanvas('teammate','team-pet',dataAttr('species',petInfo.species)+' '+dataAttr('growth',petInfo.growth)+' '+dataAttr('hungry',petInfo.hungry))
+    +'<span class="team-pet-label"><strong>'+esc(petInfo.name)+'</strong><small>'+status+'</small></span>';
+}
+function teamView(){
+  const info=currentInfo();
+  const practice=s.mode==='practice';
+  const heading='<div class="v6-heading"><h1>我的小组</h1><p>'
+    +(practice?'个人演练 · 示例小组':esc(info?.title||'等待课程同步'))+'</p></div>';
+  if(!info)return heading+statusCard('正在连接课程',esc(syncMessage||'连接后显示小组和队友。'))+btn('刷新组队情况','sync');
+  const me=info.me, team=info.teams.find(x=>x.id===me.team);
+  const current=practice?'示例队友会陪你投票、互评和讨论。':'小组成员可以看见各自的课堂昵称、宠物和分工。';
+  const waiting=!practice&&info.phase==='lobby'?statusCard(team?'已加入 '+esc(team.name):'已入课，等待分组',
+    '老师已经能看到你的到课状态。完成分组后，可以先读导学，等老师开放投票。'):'';
+  const continueButton=btn(s.stage===0?'进入课堂导学':'返回课堂','nav','primary',dataAttr('value','class'));
+  const members=team?panel(esc(team.name)+' · '+team.count+' 人','<p>'+current+'</p><div class="team-members">'+info.peers.map(peer=>
+      '<div class="team-member">'+memberPet(peer.id===me.id?sharedPet(s.pet,s.petName):peer.pet)
+      +'<div><strong>'+esc(peer.name)+(peer.id===me.id?'（我）':'')+'</strong><p class="small">'+esc(C.roleNames[peer.role]||'待分工')
+      +(peer.answered?' · 已交初答':!practice&&peer.hasVoted?' · 已投票':'')+'</p></div></div>').join('')+'</div>'
+      +'<div class="v6-actions">'+continueButton+'</div>'):'';
+  const teamActions=info.phase==='lobby'?panel('选择小组',
+    '<div class="v6-roster">'+info.teams.map(x=>'<div class="between"><span>'+esc(x.name)+' · '+x.count+'/6</span>'
+      +(x.id===me.team?'<strong>已加入</strong>':btn('加入','team-join','outline',dataAttr('value',x.id)+' '+(x.count>=6?'disabled':'')))+'</div>').join('')
+      +(!info.teams.length?'<p>还没有小组，可以先建立一个。</p>':'')+'</div>'
+    +shortField('newTeam','新小组名称','如：松果队',{max:18})
+    +'<div class="v6-actions">'+btn('建立并加入小组','team-create')
+    +(team?btn('离开当前小组','team-leave','outline'):'')+'</div>'):'';
+  const fallback=practice?[practiceGreeting]:[];
+  const messages=info.teamMessages.some(msg=>msg.id===practiceGreeting.id)?info.teamMessages:[...fallback,...info.teamMessages];
+  const chat=team?panel('组内留言','<p class="small">'+(practice?'可试发留言，演练内容保存在这个浏览器。':'仅当前小组成员可见。')+'</p>'
+    +'<div class="team-chat" aria-label="最近留言">'+(messages.length?messages.slice(-12).map(msg=>
+      '<article><strong>'+esc(msg.name)+'</strong><p>'+esc(msg.text)+'</p></article>').join(''):'<p class="v63-empty">可以先和组员打个招呼，或说说你想讨论的问题。</p>')+'</div>'
+    +textBox('team-chat-'+team.id,'写给队友','如：我们可以先比较本队换选择前后的收益','',180)+btn('发送给小组','team-chat','outline')
+    +(teamNoticeInChat?errors()+successLine():'')):'';
+  const update=syncMessage&&!practice?'<p class="small" role="status">'+esc(syncMessage)+'</p>':'';
+  return heading+waiting+update+(!teamNoticeInChat||!team?errors()+successLine():'')+members+teamActions+chat
+    +(!team?'<div class="v6-actions">'+continueButton+'</div>':'');
+}
+function teacherGuide(){
+  return panel('教学安排',lessonPlan())
+    +'<details class="v6-reference"><summary>教学参考与讲解要点</summary>'+definition()+plainDefinition()+rulesCard()
+    +'<p>全班独立都得 3 分。一队独自改联合会降至 1 分，因此全班独立是纳什均衡。全班联合都得 5 分，一队独自改独立只得 3 分，因此全班联合也是纳什均衡。</p>'
+    +'<p>提问时先请学生指出哪一队在改变策略，再让另一位学生核对收益。允许学生用文字贡献。</p></details>';
+}
+function teacherGate(){
+  if(location.protocol==='file:')return teacherDemo();
+  const login=serverReady===true
+    ?shortField('password','教师口令','输入本场主持口令',{secret:true,max:150})+errors(true)
+      +btn('验证并进入教师端','teacher-login','primary',busy?'disabled':'')
+    :statusCard(serverReady===null?'正在检查班级服务':'联机教师端暂不可用',
+      serverReady===null?'连接成功后即可验证教师身份。':connectionDetail())
+      +errors(true)+(serverReady===false?btn('重试联机','check-service','outline'):'');
+  return '<main class="teacher v6-teacher"><div class="v6-heading"><h1>教师登录</h1><p>主持联机课堂，或先用示例演练。</p></div>'
+    +panel('验证教师身份','<dl class="class-keys"><div><dt>教师口令</dt><dd>局域网联调时看启动终端。云端由课堂管理员设置，仅主持人使用。</dd></div>'
+      +'<div><dt>学生课程码</dt><dd>教师验证身份并创建课程后，页面生成 8 位码，发给学生加入课堂。</dd></div></dl>'+login)
+    +panel('教师演练','<p>用示例班级查看教案、名单和参与图表，也可以试点名。</p>'+btn('打开教师演练','teacher-demo','outline'))+'</main>';
+}
+function teacherDemo(){
+  demoRoom||=createTeacherDemo();
+  const info=C.snapshot(demoRoom,true,null);
+  return '<main class="teacher v6-teacher"><div class="v6-heading"><h1>教师演练</h1><p>示例班级 · 教案、控场和参与数据可试用。</p></div>'
+    +tabs(['教案','控场','参与数据'],['guide','control','observe'].indexOf(demoPanel),'teacher-tab','教师演练工具')
+    +({guide:teacherGuide,control:()=>teacherControl(info,true),observe:teacherObserve}[demoPanel])(info)
+    +(serverReady===true?'<div class="v6-actions">'+btn('进入联机教师端','teacher','outline')+'</div>':'')+'</main>';
+}
+function teacherStart(){
+  return panel('开设一节课','<p>创建后生成学生课程码。分享学生入课链接或课程码，名单会在这里更新。</p>'
+    +shortField('classTitle','课程名称','如：设计思维周四班',{max:30})
+    +errors(true)+btn('创建课程并生成课程码','teacher-create','primary',busy?'disabled':''))
+    +panel('继续管理已有课程',shortField('resumeCode','课程码','输入原来的 8 位课程码',{max:8})
+      +btn('打开该课程','teacher-resume','outline',busy?'disabled':''));
+}
+function namedTeam(teams,id){return teams.find(x=>x.id===id)?.name||'未分队';}
+function teacherControl(info,demo=false){
+  if(!info)return teacherStart();
+  const playerCount=info.roster.length;
+  const votes=info.roster.filter(m=>m.hasVoted).length;
+  const hands=info.roster.filter(m=>m.hand);
+  const ungrouped=info.roster.filter(m=>!m.team);
+  const base=panel(demo?'示例课程名单':'学生课程码 <code class="class-code">'+esc(info.code)+'</code>',
+    '<p>'+esc(info.title)+' · '+playerCount+' 人已入课</p>'
+    +(demo?'<p class="small">这里演示开课后的名单。联机开课会生成可分享的学生课程码。</p>'
+      :'<div class="v6-actions">'+btn('复制学生入课链接','copy-invite','primary',dataAttr('value',info.code))
+        +btn('复制课程码','copy-code','outline',dataAttr('value',info.code))+btn('刷新名单','sync','outline')+'</div>')
+    +'<div class="v6-badges">'+info.teams.map(x=>'<span>'+esc(x.name)+' '+x.count+' 人</span>').join('')
+    +'<span>待分组 '+(playerCount-info.metrics.grouped)+' 人</span></div>'
+    +(ungrouped.length?'<p class="small">待分组：'+ungrouped.map(m=>esc(m.name)).join('、')+'</p>':'')
+    +(playerCount?'<details class="v6-reference" data-team-panel="all"><summary>查看全部课程名单</summary>'
+      +info.roster.map(m=>'<p>'+esc(m.name)+' · '+esc(namedTeam(info.teams,m.team))+'</p>').join('')+'</details>'
+      :'<p class="v63-empty">先分享课程码，名单会随同学加入更新。</p>'));
+  let ballot;
+  if(info.phase==='lobby'){
+    ballot='<p>所有到课同学完成分组，且至少两队、每队 3–6 人时，可开放策略投票。</p>'+btn('开放投票','teacher-open','primary',info.readyToOpen?'':'disabled');
+  }else if(info.phase==='voting'){
+    const votedTeams=new Set(info.roster.filter(m=>m.hasVoted).map(m=>m.team)).size;
+    ballot='<p>已收到 '+votes+' / '+playerCount+' 票。到齐时自动结算。</p>'
+      +'<p class="small">至少两队有投票后可提前结算。目前有 '+votedTeams+' 队已投票。</p>'
+      +btn('结束投票并自动结算','teacher-settle','primary',votedTeams>=2?'':'disabled');
+  }else ballot=resultsTable(info.result);
+  const chosen=info.roster.filter(m=>m.selected);
+  const handList=info.phase==='settled'
+    ?panel('举手发言',(hands.length
+      ?'<div class="v6-actions">'+btn('随机抽选一位','teacher-draw','primary')+'</div><div class="v6-roster">'
+        +hands.map(m=>'<div class="between"><span>'+esc(m.name)+' · '+esc(namedTeam(info.teams,m.team))+'</span>'+btn('选 '+esc(m.name)+' 发言','teacher-select','outline',dataAttr('value',m.id))+'</div>').join('')+'</div>'
+      :'<p>当前没有同学举手。</p>')+(chosen.length?'<p class="small">已点名：'+chosen.map(m=>esc(m.name)).join('、')+'</p>':'')+successLine()):'';
+  return base+panel('策略回合',ballot+errors(true))+handList;
+}
+function metricTiles(metrics){
+  const entries=[['完成分组','grouped'],['完成投票','voted'],['提交两题初答','answered'],['完成互评','reviewed'],
+    ['发布书面观点','published'],['已被点名','selected'],['通过应用检验','quizPassed'],['保存学习感悟','reflected']];
+  return '<div class="metrics-grid">'+entries.map(([label,key])=>{
+    const value=metrics[key],total=metrics.enrolled;
+    return '<div class="metric-tile"><span>'+label+'</span><strong>'+value+' <small>/ '+total+' 人</small></strong>'
+      +'<progress aria-label="'+label+'" max="'+Math.max(1,total)+'" value="'+value+'">'+value+'</progress></div>';
+  }).join('')+'</div>';
+}
+function teacherObserve(info){
+  if(!info)return panel('课堂参与数据','<p>开课后，这里会根据学生的实际操作显示到课、分组和学习进度。</p>');
+  return panel('课堂参与数据','<p class="small">系统按学生实际提交更新。应用检验通过数可用于课堂追问。</p>'
+    +'<div class="v6-badges"><span>到课 '+info.metrics.enrolled+' 人</span><span>当前举手 '+info.metrics.hands+' 人</span><span>应用检验已作答 '+info.metrics.quizTried+' 人</span></div>'
+    +metricTiles(info.metrics))
+    +panel('分组和成员进度',
+    (info.teams.length?info.teams.map(team=>{
+      const members=info.roster.filter(m=>m.team===team.id);
+      const m=info.teamMetrics[team.id];
+      return '<details class="v6-reference" data-team-panel="'+esc(team.id)+'"><summary>'+esc(team.name)+' · '+members.length+' 人</summary>'
+        +'<p class="small">已交初答 '+m.answered+' 人 · 已互评 '+m.reviewed+' 人 · 已通过检验 '+m.quizPassed+' 人</p>'
+        +members.map(student=>'<div class="v6-post"><strong>'+esc(student.name)+'</strong><p class="small">'
+          +(student.hasVoted?'已投票':'待投票')+' · '+(student.answered?'已交两题':'初答未完成')+' · '
+          +esc(C.roleNames[student.role]||'待分工')+' · 应用检验 '+esc(student.quiz)+'</p><p class="small">'
+          +(student.reviewed?'已互评':'待互评')+' · '+(student.published?'已发观点':'未发观点')+' · '
+          +(student.selected?'已点名':student.hand?'正在举手':'未举手')+' · '+(student.reflected?'已记感悟':'待记感悟')+'</p>'
+          +(student.answers?'<details><summary>查看两道初答</summary><p>'+esc(student.answers[0])+'</p><p>'+esc(student.answers[1])+'</p></details>':'')+'</div>').join('')
+        +(info.group[team.id]?'<div class="v6-status"><strong>小组共答</strong><p>'+esc(info.group[team.id].answers[0])+'</p><p>'+esc(info.group[team.id].answers[1])+'</p></div>':'')+'</details>';
+    }).join(''):'<p class="v63-empty">等学生建立第一个小组。</p>')
+    +(Object.values(info.observations||{}).some(Boolean)||Object.keys(earlierLook.observations||{}).length
+      ?'<details class="v6-reference"><summary>此前保存的观察</summary>'
+        +Object.entries(info.observations||{}).filter(([,note])=>note).map(([id,note])=>'<p>'+esc(namedTeam(info.teams,id))+' · '+esc(note)+'</p>').join('')
+        +Object.entries(earlierLook.observations||{}).map(([i,r])=>'<p>'+esc(earlierLook.names?.[i]||'旧课堂')+' · '+esc(r.participation||'')+' '+esc(r.understanding||'')+' '+esc(r.evidence||'')+'</p>').join('')+'</details>':''));
+}
+function teacherView(){
+  if(!teacherVerified)return teacherGate();
+  return '<main class="teacher v6-teacher"><div class="v6-heading"><h1>教师控制台</h1><p>查看组队进度、开放投票并选择举手的同学。</p></div>'
+    +'<div class="v6-teacher-bar">'+tabs(['教案','控场','参与数据'],['guide','control','observe'].indexOf(teacherPanel),'teacher-tab','教师工具')
+    +'<div class="v6-clock"><strong id="clock">00:00</strong>'+btn(t.clockStart?'暂停':'计时','clock','outline')+btn('归零','clockreset','ghost')+btn('退出教师登录','teacher-logout','ghost')+'</div></div>'
+    +(syncMessage?'<p class="small" role="status">'+esc(syncMessage)+'</p>':'')
+    +({guide:teacherGuide,control:teacherControl,observe:teacherObserve}[teacherPanel])(teacherData)+'</main>';
+}
+
+function render(){
+  const app=$('#app');
+  const priorOpen=Array.from(app.querySelectorAll?.('details[data-team-panel][open]')||[],d=>d.dataset.teamPanel);
+  const active=document.activeElement;
+  const restore=active?.tagName==='BUTTON'&&app.contains?.(active)?active.dataset:null;
+  const body=({teacher:teacherView,'teacher-auth':teacherGate,'teacher-demo':teacherDemo}[view])?.()||(!s.joined?welcome():('<div class="layout v6-layout">'+side()
+    +'<main class="main v6-main">'+({class:classView,house:houseView,record:recordView,team:teamView}[view]||classView)()+'</main></div>'+mobileNav()));
+  app.innerHTML='<div class="wrap v6-wrap">'+header()+body+'</div>';
+  needsRender=false;
+  for(const id of priorOpen){const match=app.querySelector?.('details[data-team-panel="'+id+'"]');if(match)match.open=true;}
+  if(restore?.action){
+    Array.from(app.querySelectorAll('button[data-action]')).find(button=>!button.disabled
+      &&button.dataset.action===restore.action&&button.dataset.value===restore.value)?.focus({preventScroll:true});
+  }
+  art();
+  reaction=false;
+  updateClock();
+}
+function openModal(title,html){
+  modalKind=title;
+  $('#modal').innerHTML='<div class="modal" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><div class="modal-inner v6-modal"><div class="between"><h2>'+esc(title)+'</h2>'+btn('关闭','closemodal','outline')+'</div>'+html+'</div></div>';
+  document.body.classList.add('no-scroll');
+  $('#modal button')?.focus();
+  art();
+}
+function openSettings(){
+  openModal('课堂设置','<label class="switchline"><span>宠物温和提醒</span><input type="checkbox" id="reminders" '+(s.reminders?'checked':'')+'></label>'
+    +'<p>'+ (s.mode==='class'?'班级内的投票、讨论、观点及举手通过班级服务同步。背包与宠物保存在此浏览器。':'个人演练使用示例队友，记录只在此浏览器保存。')+'</p>'
+    +btn('开始另一场课堂','new-lesson','danger'));
+}
+function openReset(){
+  openModal('开始另一场课堂？','<p>新场次从导学开始。当前课会保留在思考记录，宠物、装扮、背包与余额会带到新一场。</p>'
+    +btn('开始新场次','reset','danger'));
+}
+function viewSelect(target){
+  if(!['class','house','record','team','welcome','teacher','teacher-auth','teacher-demo'].includes(target))return;
+  if(target==='teacher'&&!teacherVerified)target='teacher-auth';
+  if(!s.joined&&!['teacher','teacher-auth','teacher-demo'].includes(target))target='welcome';
+  view=target;
+  clearError();
+  render();
+  window.scrollTo({top:0});
+  if(view==='teacher'||s.joined)void sync();
+}
+function setStage(n){
+  if(!Number.isInteger(n)||n<0||n>s.maxUnlocked||n>6)return;
+  if(n===s.stage){lessonMenu=false;render();return;}
+  if((n===3||n===5)&&!s.decay[n]&&s.growth>=2){s.decay[n]=true;s.sat=Math.max(0,s.sat-1);}
+  s.stage=n;stageAt=Date.now();lastInput=Date.now();reminderText='';
+  lessonMenu=false;referenceIndex=0;hintIndex=0;answerIndex=0;groupTab=0;exchangeTab=0;exchangeView='compose';reflectionView='compose';
+  localForm.referenceOpen=false;localForm.hintOpen=false;
+  persist();view='class';clearError();render();window.scrollTo({top:0});
+}
+function completeStage(n){
+  if(s.maxUnlocked<n)return;
+  s.completed[n]=true;
+  s.maxUnlocked=Math.max(s.maxUnlocked,Math.min(6,n+1));
+}
+function updateArchive(info){
+  if(!info?.me)return;
+  const r=s.ownRecord;
+  if(info.me.answers)r.answers=info.me.answers;
+  if(info.receivedReviews.length)r.reviews=info.receivedReviews;
+  if(info.group)r.group=info.group.answers;
+  const posts=info.posts.filter(p=>(p.author||p.id)===info.me.id);
+  if(posts.length)r.post=posts.map(p=>C.questions[p.q].name+'：'+p.text).join('\n');
+  if(info.me.reflection)r.reflection=info.me.reflection;
+}
+function applyState(info){
+  if(!s.joined||!info?.me)return;
+  s.teamName=namedTeam(info.teams,info.me.team);
+  if(info.me.vote&&s.growth===0){s.growth=1;ledger('投出第一票，蛋壳开裂');reaction=true;}
+  if(!s.resultSeen)return;
+  const received=[];
+  for(const e of info.rewards){
+    const key=info.code+':'+e.id;
+    if(s.earned[key])continue;
+    s.earned[key]=true;
+    s.coins+=e.coins;
+    s.lessonXp+=e.xp;
+    ledger(e.label,e.coins);
+    received.push(e);
+  }
+  if(info.result&&(info.me.vote||info.me.catchup)){
+    if(s.growth<2){s.growth=2;s.sat=Math.max(2,s.sat);reaction=true;notify(petDef(s.pet).name+'孵化啦！');}
+    if(s.lessonXp>=4&&s.growth===2){s.growth=3;reaction=true;}
+    completeStage(1);
+  }
+  if(info.me.answers)completeStage(2);
+  if(info.me.canExchange)completeStage(3);
+  if(info.me.quizChoice===C.quiz.correct)completeStage(4);
+  if(info.me.reflection)completeStage(5);
+  updateArchive(info);
+  if(received.length){
+    reaction=true;
+    const gain=received.reduce((sum,e)=>sum+e.coins,0);
+    if(gain)notify(received[0].label+' · +'+gain+' 金币');
+  }
+}
+function createPractice(name) {
+  const code='练习-'+Math.random().toString(36).slice(2,9);
+  const room=C.createRoom({code,title:'创意展演练',names:['我的小组','松果队','萤火队'],teacherHash:null});
+  C.addMember(room,{id:'practice',tokenHash:null,name,team:'t1',pet:sharedPet(pick,C.clean(localForm.petName,12)||petDef(pick).name)});
+  [['ys','示例 · 小岚','t1'],['ym','示例 · 阿沐','t1'],['p','示例 · 阿竹','t2'],['q','示例 · 大树','t2'],
+    ['r','示例 · 小果','t2'],['x','示例 · 小照','t3'],['y','示例 · 阿溪','t3'],['z','示例 · 木木','t3']]
+    .forEach(([id,name,team],i)=>C.addMember(room,{id,name,team,tokenHash:null,pet:{species:PETS[i%PETS.length].id,name:['云团','松露','果壳','叶芽'][i%4],growth:0}}));
+  C.updateTeacher(room,'open',{});
+  Object.values(room.members).filter(m=>m.id!=='practice').forEach((m,i)=>{m.vote=m.team==='t2'||i===0?'joint':'solo';});
+  return room;
+}
+const examplePair=[
+  '全班都独立有 3 分。其他队不变时，我队改联合会落单，只有 1 分，所以没有队愿意换。',
+  '全班联合每队 5 分，换独立只有 3 分。两种状态都稳定，联合总分更高。可以在投票前约定至少两组愿意联办，降低落单的担心。'
+];
+const practiceGreeting={id:'practice-greeting',name:'示例 · 小岚',text:'你好！等游戏结束，我们可以各说一条判断依据，再选一份初答互评。'};
+function prepareExampleTeam(room,ids){
+  const members=ids.map(id=>room.members[id]);
+  const roles=['host','scribe','voice'];
+  members.forEach((member,index)=>{
+    C.updateStudent(room,member,'answer',{q1:examplePair[0],q2:examplePair[1]});
+    C.updateStudent(room,member,'role',{role:roles[index]});
+    member.pet.growth=2;
+  });
+  members.forEach((member,index)=>C.updateStudent(room,member,'review',{
+    target:ids[(index+1)%ids.length],q:0,score:3,note:'比较了同一队两种选择的收益，可以再点明其他队保持独立。'
+  }));
+  C.updateStudent(room,members[1],'group',{q1:examplePair[0],q2:examplePair[1]});
+  return members;
+}
+function publishExampleWork(room,member){
+  C.updateStudent(room,member,'post',{q:0,text:'把其他队保持独立时的收益放在一起看：我队留在独立拿 3 分，换联合拿 1 分。'});
+  C.updateStudent(room,member,'quiz',{choice:C.quiz.correct});
+  C.updateStudent(room,member,'reflection-post',{text:'我学会了固定别队的选择，再用两个分数判断我队有没有动力改选。'});
+}
+function createTeacherDemo(){
+  const room=C.createRoom({code:'DEMO',title:'校园创意展 · 示例班级',names:['松果队','萤火队'],teacherHash:null});
+  const names=['小岚','阿沐','小竹','晓禾','小照','小果'];
+  names.forEach((name,i)=>C.addMember(room,{id:'demo-'+i,tokenHash:null,name:'示例 · '+name,
+    team:i<3?'t1':'t2',pet:{species:PETS[i%4].id,name:['云团','松露','果壳'][i%3],growth:0}}));
+  C.updateTeacher(room,'open',{});
+  Object.values(room.members).forEach(member=>C.updateStudent(room,member,'vote',{choice:member.team==='t1'?'joint':'solo'}));
+  const [host,scribe,voice]=prepareExampleTeam(room,['demo-0','demo-1','demo-2']);
+  publishExampleWork(room,host);
+  [scribe,voice].forEach(member=>C.updateStudent(room,member,'hand',{up:true}));
+  C.updateStudent(room,room.members['demo-3'],'answer',{q1:examplePair[0],q2:examplePair[1]});
+  return room;
+}
+function practiceAction(action,args){
+  const room=s.practiceRoom;
+  const main=room.members.practice;
+  if(action==='role'){
+    for(const peer of Object.values(room.members))if(peer.id!=='practice'&&peer.team==='t1')peer.role=null;
+  }
+  C.updateStudent(room,main,action,args);
+  if(action==='vote'&&room.phase==='settled'){
+    for(const peer of Object.values(room.members)){
+      if(peer.id!=='practice'){
+        peer.answers=examplePair.slice();peer.pet.growth=2;
+      }
+    }
+    const [example]=prepareExampleTeam(room,['p','q','r']);
+    publishExampleWork(room,example);
+  }
+  if(action==='role'&&main.role){
+    const free=['host','scribe','voice'].filter(r=>r!==main.role);
+    for(const [i,id] of ['ys','ym'].entries())C.updateStudent(room,room.members[id],'role',{role:free[i]});
+  }
+  return currentInfo();
+}
+function classroomEndpoint(){
+  const query=new URLSearchParams();
+  for(const key of ['eo_token','eo_time'])if(entryQuery.has(key))query.set(key,entryQuery.get(key));
+  return '/api/classroom'+(query.size?'?'+query.toString():'');
+}
+function classroomInvite(code){
+  const params=new URLSearchParams(classroomEndpoint().split('?')[1]);
+  params.set('class',code);
+  return location.origin+location.pathname+'?'+params.toString();
+}
+async function checkClassroom(showProgress=false){
+  if(location.protocol==='file:')return;
+  serverReady=null;
+  if(showProgress)render();
+  try{
+    const response=await fetch(classroomEndpoint(),{cache:'no-store',signal:AbortSignal.timeout?.(5500)});
+    const status=await response.json();
+    serverReady=response.ok&&status.version===C.version&&status.ready===true;
+    serverReason=status.version&&status.version!==C.version?'version':status.reason||'';
+  }catch{
+    serverReady=false;serverReason='';
+  }
+  if(['welcome','teacher-auth'].includes(view)){needsRender=true;renderWhenIdle();}
+}
+async function api(action,session={},args={}){
+  if(location.protocol==='file:')throw new Error('这个文件可以个人演练。联网班级需要部署后的网页或启动本地班级服务。');
+  const ctl=new AbortController(),deadline=setTimeout(()=>ctl.abort(),8500);
+  try{
+    const result=await fetch(classroomEndpoint(),{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({action,code:session.code,credential:session.credential,args}),signal:ctl.signal,cache:'no-store'});
+    let payload;
+    try{payload=await result.json();}catch{throw new Error('当前链接没有可用的班级服务，请确认部署版本。');}
+    if(!result.ok){const err=new Error(payload.error||'同步失败，请重试。');err.status=result.status;throw err;}
+    return payload;
+  }catch(err){
+    if(err.name==='AbortError'||err instanceof TypeError)throw new Error('连接超时或网络中断，请保留草稿并重试。');
+    throw err;
+  }finally{clearTimeout(deadline);}
+}
+function activelyEditing(){return Boolean(modalKind||document.activeElement?.isContentEditable||['TEXTAREA','INPUT','SELECT'].includes(document.activeElement?.tagName));}
+function canRefresh(){return !activelyEditing()&&!pointerHeld&&Date.now()>=noRefreshUntil;}
+function renderWhenIdle(){
+  if(needsRender&&canRefresh())render();
+}
+async function sync(force=false) {
+  if(polling||busy||document.hidden)return;
+  const isTeacher=view==='teacher'&&teacherVerified;
+  const session=isTeacher?teacherSession:s.mode==='class'&&s.online;
+  if(!session||(!isTeacher&&!['class','house','record','team'].includes(view)))return;
+  polling=true;
+  const version=writeVersion;
+  try{
+    let {state}=await api('state',session);
+    if(version!==writeVersion||busy)return;
+    const current=isTeacher?teacherData:studentData;
+    if(isTeacher){
+      if(teacherSession!==session||!teacherVerified)return;
+      teacherData=state;
+    }else{
+      if(s.online!==session)return;
+      applyState(state);
+      const profile=sharedPet(s.pet,s.petName);
+      if(JSON.stringify(state.me.pet)!==JSON.stringify(profile)){
+        ({state}=await api('pet-profile',session,profile));
+        if(version!==writeVersion||busy||s.online!==session)return;
+      }
+      studentData=state;persist();
+    }
+    const changed=JSON.stringify(current)!==JSON.stringify(state)||!!syncMessage;
+    syncMessage='';
+    needsRender||=changed||force;
+    if(force&&!activelyEditing()&&!pointerHeld)render();else renderWhenIdle();
+  }catch(err){
+    if(version!==writeVersion||busy)return;
+    const message=err.message;
+    if([403,404].includes(err.status)){
+      if(isTeacher){teacherSession=null;teacherData=null;sessionStorage.removeItem('thinkbuddy-v6-teacher-session');}
+    }
+    const changed=message!==syncMessage;
+    syncMessage=message;
+    needsRender||=changed||force;
+    renderWhenIdle();
+  }finally{polling=false;}
+}
+async function studentAction(name,args={}){
+  if(busy)return false;
+  busy=true;writeVersion++;clearError();
+  try{
+    const info=s.mode==='practice'?practiceAction(name,args):(await api(name,s.online,args)).state;
+    if(s.mode==='class')studentData=info;
+    syncMessage='';
+    applyState(info);
+    persist();return true;
+  }catch(err){reportError(err.message);return false;}
+  finally{busy=false;render();}
+}
+async function teacherAction(name,args={}){
+  if(busy||!teacherVerified)return;
+  busy=true;writeVersion++;clearError();
+  try{
+    const context=name==='create'||name==='teacher-resume'
+      ?{code:name==='teacher-resume'?(localForm.resumeCode||'').trim().toUpperCase():undefined,credential:teacherAccessToken}
+      :teacherSession||{};
+    const response=await api(name,context,args);
+    if(response.session){
+      teacherSession=response.session;
+      sessionStorage.setItem('thinkbuddy-v6-teacher-session',JSON.stringify(teacherSession));
+    }
+    teacherData=response.state;syncMessage='';notify(name==='create'?'课程已创建，课程码已生成':'课堂状态已更新');
+  }catch(err){
+    if(err.status===403&&['create','teacher-resume'].includes(name)){
+      teacherVerified=false;teacherAccessToken='';teacherSession=null;teacherData=null;persistTeacherAccess();view='teacher-auth';
+    }
+    reportError(err.message,true);
+  }
+  finally{busy=false;render();}
+}
+function persistTeacherAccess(){
+  try{
+    if(teacherAccessToken)sessionStorage.setItem('thinkbuddy-v63-teacher-access',teacherAccessToken);
+    else sessionStorage.removeItem('thinkbuddy-v63-teacher-access');
+    if(!teacherSession)sessionStorage.removeItem('thinkbuddy-v6-teacher-session');
+  }catch{}
+}
+async function teacherGateAction(password){
+  if(busy)return;
+  busy=true;writeVersion++;teacherError='';syncMessage='';
+  try{
+    if(password!==undefined)teacherAccessToken=(await api('teacher-login',{}, {password})).access;
+    else await api('teacher-check',{credential:teacherAccessToken});
+    teacherVerified=true;persistTeacherAccess();
+    viewSelect('teacher');
+  }catch(err){
+    teacherVerified=false;teacherAccessToken='';teacherSession=null;teacherData=null;persistTeacherAccess();
+    view='teacher-auth';reportError(err.message,true);
+  }finally{
+    busy=false;render();
+    if(teacherVerified)void sync(true);
+  }
+}
+async function join(){
+  if(busy||s.joined)return;
+  busy=true;writeVersion++;clearError();
+  const name=C.clean(localForm.nickname,16)||'小探索者';
+  try{
+    if(modeChoice==='class'){
+      const code=(localForm.code||'').trim().toUpperCase();
+      if(!/^[A-F0-9]{8}$/.test(code))throw new Error('请填入老师发布的 8 位课程码，包含数字或 A–F。');
+      let attempt=s.drafts.joinAttempt;
+      if(!attempt||attempt.code!==code||attempt.name!==name){
+        const bytes=new Uint8Array(32);crypto.getRandomValues(bytes);
+        attempt={code,name,key:Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join('')};
+        s.drafts.joinAttempt=attempt;persist();
+      }
+      const pet=sharedPet(pick,C.clean(localForm.petName,12)||petDef(pick).name);
+      const response=await api('join',{code},{name,joinKey:attempt.key,pet});
+      delete s.drafts.joinAttempt;
+      studentData=response.state;s.online=response.session;
+    }else s.practiceRoom=createPractice(name);
+    s.mode=modeChoice;
+    const room=currentInfo();
+    s.joined=true;s.nickname=name;s.pet=pick;s.petName=C.clean(localForm.petName,12)||petDef(pick).name;
+    s.teamName=namedTeam(room.teams,room.me.team);s.teamCode=room.code;
+    persist();viewSelect('team');
+  }catch(err){reportError(err.message);}
+  finally{busy=false;render();}
+}
+function doCommerce(a,v){
+  const g=good(v);
+  if(a==='quickfeed'){
+    if(s.sat===3)return notify('小伙伴已经吃饱啦。');
+    if(s.coins<2)return notify('还需要 2 金币。参与课堂后可以来买莓果。');
+    s.coins-=2;s.sat=Math.min(3,s.sat+2);ledger('购买莓果并喂养',-2);
+  }
+  if(a==='buy'){
+    if(!g||s.coins<g.price||(g.type!=='food'&&has(v)))return;
+    if(g.type!=='food'&&s.growth<2)return notify('等宠物孵化后再装扮。');
+    s.coins-=g.price;
+    if(g.type==='food')s.inventory[v]=(s.inventory[v]||0)+1;
+    else{
+      s.owned.push(v);
+      if(g.type==='skin')s.skin=v;else s.equip[g.slot]=v;
+    }
+    ledger('购买 '+g.name,-g.price);
+  }
+  if(a==='feed'){
+    if(g?.type!=='food'||!s.inventory[v]||s.sat===3)return;
+    s.inventory[v]--;s.sat=Math.min(3,s.sat+g.boost);ledger('喂养 '+g.name);
+  }
+  if(a==='equip'||a==='unequip'){
+    if(s.growth<2)return notify('等宠物孵化后再装扮。');
+    if(!g||!has(v)||g.type==='food')return;
+    if(g.type==='skin')s.skin=a==='equip'?v:'default';else s.equip[g.slot]=a==='equip'?v:null;
+    ledger(a==='equip'?'装扮 '+g.name:'收回 '+g.name);
+  }
+  reminderText='';reaction=true;persist();render();
+}
+function aiPrompt(){
+  const q=C.questions[answerIndex];
+  const initial=C.clean(draft('own'+answerIndex,currentInfo()?.me?.answers?.[answerIndex]),450);
+  const blocked=C.clean(draft('aiBlock'),130);
+  if(C.inputError(initial)&&C.inputError(blocked)){
+    reportError('先在当前问题下写一句试着比较的理由，或在提示区具体记录卡点。');render();return;
+  }
+  const result=currentInfo()?.result;
+  const summary=result?'这一轮共有 '+result.teams.filter(t=>t.choice).length+' 队形成有效策略，'+result.jointCount+' 队选择联合，全班总分 '+result.total+'。':'';
+  const prompt=[
+    '你是本科博弈论助教，请用苏格拉底式提问帮助我完成课堂独立思考。',
+    '游戏规则：独立布展固定 3 分；联合布展至少两队选择时，每队得 5 分，只有一队联合时该队得 1 分。'+summary,
+    '当前问题：'+q.title+' '+q.help,
+    '我的尝试：'+(initial||'我还在形成判断。')+' 我的卡点：'+(blocked||'请从我的尝试定位。'),
+    '如果需要引用定义，请核对 Nash（1950，doi:10.1073/pnas.36.1.48）或高校博弈论课程，给出一个可核验的链接，说明来源支持的是哪一步。',
+    '比较时固定其他队的选择，核对改变前后的联合队数和收益。区分是否有人愿意独自改变、全班总收益高低。请只指出我值得复查的一步，并问一个能让我拿收益证据回答的问题。保留最终判断给我，等我回答后再推进。'
+  ].join('\n');
+  void copyText(prompt);
+}
+async function saveVisibleAnswer(name,info){
+  const personal=name==='answer', q=answerIndex;
+  const prefix=personal?'own':'group';
+  const stored=personal?(info?.me?.answerParts||info?.me?.answers):(info?.groupParts||info?.group?.answers);
+  if(!await studentAction(name,{q,text:draft(prefix+q,stored?.[q])})){
+    $('[data-draft="'+prefix+q+'"]')?.focus();
+    return;
+  }
+  const fresh=currentInfo(), parts=personal?fresh?.me?.answerParts:fresh?.groupParts;
+  const next=1-q;
+  if(!parts?.[next]){
+    answerIndex=next;
+    feedback=C.questions[q].name+'已保存。现在可以继续写'+C.questions[next].name+'。';
+  }else feedback=personal?'两题已保存，可以进入小组讨论。':'两题已保存，本组成员现在可以查看共答。';
+  render();
+}
+async function sendTeamMessage(info){
+  const team=info?.me?.team;
+  if(!team)return;
+  const field='team-chat-'+team;
+  const body=draft(field);
+  if(!body.trim()){
+    reportError('先写一句给队友的话，再发送。');render();return;
+  }
+  let attempt=s.drafts['messageAttempt-'+team];
+  if(!attempt||attempt.text!==body){
+    const id=Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('');
+    attempt={id,text:body};s.drafts['messageAttempt-'+team]=attempt;persist();
+  }
+  if(await studentAction('team-chat',attempt)){
+    delete s.drafts[field];delete s.drafts['messageAttempt-'+team];persist();
+    feedback='已发给同组队友。';render();
+  }
+}
+async function action(el){
+  const a=el.dataset.action,v=el.dataset.value;
+  lastInput=Date.now();clearError();
+  teamNoticeInChat=a==='team-chat';
+  const info=currentInfo();
+  switch(a){
+    case 'teacher':
+      if(location.protocol==='file:')viewSelect('teacher-demo');
+      else if(teacherVerified)viewSelect('teacher');
+      else if(teacherAccessToken){viewSelect('teacher-auth');await teacherGateAction();}
+      else viewSelect('teacher-auth');
+      break;
+    case 'teacher-demo':viewSelect('teacher-demo');break;
+    case 'teacher-login':await teacherGateAction($('[data-form="password"]')?.value||'');break;
+    case 'teacher-logout':
+      teacherAccessToken='';teacherVerified=false;teacherSession=null;teacherData=null;persistTeacherAccess();
+      viewSelect(s.joined?'class':'welcome');break;
+    case 'student':viewSelect(s.joined?'class':'welcome');break;
+    case 'nav':if(modalKind)closeModal();viewSelect(v);break;
+    case 'settings':openSettings();break;
+    case 'closemodal':closeModal();break;
+    case 'show-pet':openModal('我的伙伴',petCard());break;
+    case 'new-lesson':openReset();break;
+    case 'reset':{
+      const old=[...(s.legacy||[]),...archiveRows().map(([label,value])=>['上次课堂 · '+label,value])].slice(-21);
+      const carry={};
+      for(const k of ['nickname','petName','pet','coins','growth','sat','owned','equip','skin','inventory','ledger','earned','reminders'])carry[k]=s[k];
+      s={...clone(learnerDefault),...carry,legacy:old};studentData=null;syncMessage='';persist();closeModal();viewSelect('welcome');break;
+    }
+    case 'pick':pick=petDef(v).id;render();break;
+    case 'random':pick=PETS[Math.floor(Math.random()*PETS.length)].id;render();break;
+    case 'mode':modeChoice=v==='class'?'class':'practice';render();break;
+    case 'practice-start':modeChoice='practice';await join();break;
+    case 'join':await join();break;
+    case 'guide-back':s.guide=Math.max(0,s.guide-1);persist();render();window.scrollTo({top:0});break;
+    case 'guide-next':s.guide=Math.min(3,s.guide+1);persist();render();window.scrollTo({top:0});break;
+    case 'guide-complete':if(s.guide===3){completeStage(0);setStage(1);}break;
+    case 'stage-menu':lessonMenu=!lessonMenu;render();break;
+    case 'stage':setStage(Number(v));break;
+    case 'step-back':setStage(s.stage-1);break;
+    case 'step-next':if(s.completed[s.stage])setStage(s.stage+1);break;
+    case 'vote':await studentAction('vote',{choice:v});break;
+    case 'catchup':await studentAction('catchup',{points:localForm.catchup});break;
+    case 'round-read':
+      if(info?.result&&(info.me.vote||info.me.catchup)){s.resultSeen=true;applyState(info);persist();render();}
+      break;
+    case 'reference':referenceIndex=Number(v);localForm.referenceOpen=true;render();break;
+    case 'hint-tab':hintIndex=Number(v);localForm.hintOpen=true;render();break;
+    case 'copy-ai':aiPrompt();break;
+    case 'answer-tab':answerIndex=Number(v);render();break;
+    case 'answer':await saveVisibleAnswer('answer',info);break;
+    case 'group-tab':groupTab=Number(v);answerIndex=0;render();break;
+    case 'peer':localForm.peer=v;delete localForm.score;render();break;
+    case 'review-q':localForm.reviewQ=Number(v);render();break;
+    case 'review':{
+      const q=Number(localForm.reviewQ||0),old=info?.ownReviews.find(x=>x.target===v);
+      await studentAction('review',{target:v,q,score:localForm.score||old?.score,note:draft('review-'+v+'-'+q,old?.q===q?old.note:'')});break;
+    }
+    case 'role':await studentAction('role',{role:v});break;
+    case 'group':await saveVisibleAnswer('group',info);break;
+    case 'sample-group':
+      if(s.mode==='practice'){
+        const room=s.practiceRoom;
+        const recorder=Object.values(room.members).find(x=>x.team==='t1'&&x.role==='scribe'&&x.id!=='practice');
+        if(recorder){
+          room.group.t1={answers:examplePair.slice(),by:recorder.name};
+          applyState(currentInfo());persist();render();
+        }
+      }
+      break;
+    case 'exchange-tab':exchangeTab=Number(v)===2?2:0;render();window.scrollTo({top:0});break;
+    case 'exchange-view':exchangeView=v==='feed'?'feed':'compose';render();break;
+    case 'post-q':localForm.postQ=Number(v)===1?1:0;render();break;
+    case 'post':{
+      const q=Number(localForm.postQ||0),old=info?.posts.find(x=>(x.author||x.id)===info?.me?.id&&x.q===q);
+      if(await studentAction('post',{q,text:draft('post'+q,old?.text)})){
+        exchangeView='feed';feedback='观点已发布，可以查看班级的其他观点。';render();
+      }break;
+    }
+    case 'like':await studentAction('like',{target:v});break;
+    case 'hand':await studentAction('hand',{up:!info?.me?.hand});break;
+    case 'practice-select':
+      if(s.mode==='practice'&&info?.me?.hand){
+        C.updateTeacher(s.practiceRoom,'select',{target:info.me.id});
+        applyState(currentInfo());persist();render();
+      }
+      break;
+    case 'quiz':await studentAction('quiz',{choice:v});break;
+    case 'reflection-view':reflectionView=v==='feed'?'feed':'compose';render();break;
+    case 'reflection':
+    case 'reflection-post':
+      if(await studentAction(a,{text:draft('reflection',info?.me?.reflection)})){
+        if(a==='reflection-post')reflectionView='feed';
+        feedback=a==='reflection-post'?'已发布班级感悟，并保存一份到思考记录。':'已保存到你的私人思考记录。';
+        render();
+      }
+      break;
+    case 'reflection-like':await studentAction('reflection-like',{target:v});break;
+    case 'team-create':
+      if(await studentAction('team-create',{name:localForm.newTeam})){
+        localForm.newTeam='';feedback='小组已建立，可以邀请同学加入。';render();
+      }
+      break;
+    case 'team-join':await studentAction('team-join',{team:v});break;
+    case 'team-leave':await studentAction('team-leave');break;
+    case 'team-chat':await sendTeamMessage(info);break;
+    case 'teacher-tab':{
+      const next=['guide','control','observe'][Number(v)]||'guide';
+      if(view==='teacher-demo'){demoPanel=next;render();}
+      else{teacherPanel=next;render();void sync();}
+      break;
+    }
+    case 'teacher-create':await teacherAction('create',{title:localForm.classTitle});break;
+    case 'teacher-resume':await teacherAction('teacher-resume');break;
+    case 'teacher-open':await teacherAction('open');break;
+    case 'teacher-settle':await teacherAction('settle');break;
+    case 'teacher-select':
+    case 'teacher-draw':{
+      const demo=view==='teacher-demo';
+      const raised=demo?Object.values(demoRoom.members).filter(x=>x.hand):teacherData?.roster.filter(x=>x.hand)||[];
+      const target=a==='teacher-draw'?raised[Math.floor(Math.random()*raised.length)]?.id:v;
+      if(target&&demo){
+        C.updateTeacher(demoRoom,'select',{target});
+        feedback='示例点名已完成。联机时，学生会收到 2 金币。';render();
+      }else if(target)await teacherAction('select',{target});
+      break;
+    }
+    case 'check-service':await checkClassroom(true);break;
+    case 'sync':void sync(true);break;
+    case 'clock':
+      if(t.clockStart){t.pausedMs+=Date.now()-t.clockStart;t.clockStart=null;}else t.clockStart=Date.now();
+      persist();render();break;
+    case 'clockreset':t.clockStart=null;t.pausedMs=0;persist();render();break;
+    case 'copy-code':void copyText(v);break;
+    case 'copy-invite':void copyText(classroomInvite(v));break;
+    case 'copyrecord':void copyText(recordText());break;
+    case 'download':downloadRecord();break;
+    case 'print':window.print();break;
+    case 'quickfeed':case 'buy':case 'feed':case 'equip':case 'unequip':
+      closeModal();doCommerce(a,v);break;
+  }
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-action]');
+  if(b&&!b.disabled)void action(b);
+});
+document.addEventListener('input',e=>{
+  const el=e.target,last=el.dataset;
+  lastInput=Date.now();
+  if(last.draft){s.drafts[last.draft]=el.value;persist();}
+  if(last.form&&last.form!=='password')localForm[last.form]=el.value;
+  if(el.id==='reminders'){s.reminders=el.checked;if(!s.reminders)reminderText='';persist();}
+});
+document.addEventListener('toggle',e=>{
+  if(e.target.matches?.('.v6-reference')&&e.target.querySelector?.('[data-action="reference"]'))localForm.referenceOpen=e.target.open;
+  if(e.target.matches?.('.v6-reference')&&e.target.querySelector?.('[data-action="hint-tab"]'))localForm.hintOpen=e.target.open;
+},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modalKind)closeModal();});
+document.addEventListener('pointerdown',()=>{pointerHeld=true;},true);
+function releasePointer(){pointerHeld=false;noRefreshUntil=Date.now()+280;}
+document.addEventListener('pointerup',releasePointer,true);
+document.addEventListener('pointercancel',releasePointer,true);
+document.addEventListener('focusout',()=>setTimeout(renderWhenIdle,320));
+setInterval(()=>{void sync();renderWhenIdle();},2000);
+setInterval(()=>{
+  updateClock();
+  if(!s.joined||!s.reminders||view!=='class'||s.growth<2||s.reminderCount>=2||s.reminded.includes(s.stage)
+    ||![2,5].includes(s.stage)||s.completed[s.stage]||activelyEditing()||Date.now()-stageAt<90000||Date.now()-lastInput<30000)return;
+  s.reminderCount++;s.reminded.push(s.stage);
+  reminderText=s.stage===2?'我们先比本队改选前后的得分。写下理由、保存两题，就能给我攒金币买口粮或装备啦。'
+    :'想出一件你现在能讲清楚的事了吗？写下来，金币可以留着给我买口粮或装备。';
+  document.querySelectorAll('[data-pet-speech]').forEach(bubble=>{bubble.textContent=reminderText;});
+  persist();
+},1000);
