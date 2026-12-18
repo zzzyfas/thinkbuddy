@@ -79,7 +79,7 @@ test('separate HTTP sessions run a full live lesson, including two simultaneous 
   assert.equal(initial.metrics.grouped,0);
   assert(initial.roster.every(m=>m.team===null));
   await request('teacher-check',students[0],{},403);
-  await request('open',teacher,{},409);
+
   for(const [index,name] of ['甲队','乙队','丙队'].entries()){
     const captain=(await request('team-create',students[index*3],{name})).state;
     const team=captain.me.team;
@@ -192,6 +192,25 @@ test('separate HTTP sessions run a full live lesson, including two simultaneous 
   assert.equal(last.teamMetrics.t1.selected,1);
 
   // Verify the requested exhibition size in a fresh room on the same HTTP server.
+  for(const [botChoice,vote,expected] of [['solo','joint',1],['solo','solo',3],['joint','joint',5]]){
+    const live=(await request('create',{credential:access},{title:'一人联机验证'})).session;
+    const one=(await request('join',{code:live.code},{name:'真实学生'})).session;
+    const opened=(await request('open',live,{botChoice})).state;
+    assert.equal(opened.roster.filter(member=>member.bot).length,5);
+    assert.equal(opened.metrics.enrolled,1);
+    assert.equal(opened.teams.length,2);
+    const scored=(await request('vote',one,{choice:vote})).state;
+    assert.equal(scored.result.teams.find(team=>team.id===scored.me.team).points,expected);
+    const beforeReview=(await request('answer',one,{q1,q2})).state;
+    const bot=beforeReview.peers.find(peer=>peer.bot);
+    assert(bot.answers);
+    await request('review',one,{target:bot.id,q:0,score:2,note:'建议分别补充改选前后两项金额。'});
+    const discussed=(await request('role',one,{role:'host'})).state;
+    assert(discussed.me.canExchange);
+    await request('quiz',one,{choice:'b'});
+    await request('reflection',one,{text:'我学会了固定其他队，再对比自己改选前后的返现。'});
+  }
+
   const exhibition=(await request('create',{credential:access},{title:'30 人课堂展示'})).session;
   const exhibitionStudents=await Promise.all(Array.from({length:30},async (_,i)=>
     (await request('join',{code:exhibition.code},{name:'展示同学'+i})).session));
@@ -211,110 +230,13 @@ test('separate HTTP sessions run a full live lesson, including two simultaneous 
   assert(refreshed.every(({state})=>state.result.total===25&&state.peers.length===6));
 });
 
-test('standalone UI runs through the learner flow and preserves v5 pet progress',async ()=>{
+test('classroom copy is rendered without standalone practice',async ()=>{
   const html=await readFile(new URL('../index.html',import.meta.url),'utf8');
-  const js=html.split('<script>')[1].split('</script>')[0];
-  const sandbox={assert,q1,q2,crypto,URLSearchParams,console,location:{protocol:'file:'},
-    setInterval:()=>{},setTimeout:()=>{},clearTimeout:()=>{},Image:class {},
-    window:{scrollTo:()=>{}},sessionStorage:{getItem:()=>null}};
-  const legacy={joined:true,nickname:'体验者',petName:'云朵',pet:'sheep',coins:7,sat:2,growth:2,initial:'此前的想法'};
-  const stored=new Map([['thinkbuddy-v2.0',JSON.stringify(legacy)]]);
-  sandbox.localStorage={getItem:k=>stored.get(k),setItem:(k,v)=>stored.set(k,v)};
-  const blank={innerHTML:'',focus(){},classList:{add(){},remove(){}}};
-  sandbox.document={querySelector:()=>blank,querySelectorAll:()=>[],addEventListener:()=>{},body:blank};
-  await runInNewContext(js+`
-    (async()=>{
-      assert.equal(s.coins,7);
-      assert.equal(s.growth,2);
-      assert(s.legacy.some(([,text])=>text==='此前的想法'));
-      s={...clone(learnerDefault)};
-      pick='cat';localForm.nickname='体验者';localForm.petName='花花';
-      assert(welcome().includes('领蛋并开始演练'));
-      serverReady=false;
-      await action({dataset:{action:'mode',value:'class'}});
-      assert(welcome().includes('联网班级暂不可用')&&!welcome().includes('查找班级'));
-      await action({dataset:{action:'practice-start'}});
-      assert(s.mode==='practice');
-      assert(s.joined&&s.growth===0&&s.maxUnlocked===0);
-      const simulate=(actionName,value='')=>action({dataset:{action:actionName,value}});
-      assert.equal(view,'team');
-      assert(teamView().includes('示例 · 小岚')&&teamView().includes('示例 · 阿沐'));
-      assert(teamView().includes('花花')&&teamView().includes('组内留言'));
-      s.drafts['team-chat-t1']='我想比较两种收益';
-      await simulate('team-chat');
-      assert(teamView().includes('已发给同组队友')&&teamView().includes('我想比较两种收益'));
-      assert.equal(load(KEY,{}).practiceRoom.chat.t1[0].text,'我想比较两种收益');
-      await simulate('nav','class');
-      assert(classView().includes('我的小组 · 3 人'));
-      for(let i=0;i<3;i++)await simulate('guide-next');
-      await simulate('guide-complete');
-      assert(s.stage===1&&s.growth===0);
-      assert.match(petCard(),/petstage[^]*data-pet-speech[^]*petart/);
-      assert(classView().includes('去小屋'));
-      await simulate('vote','joint');
-      assert(s.growth===1&&s.coins===0);
-      await simulate('round-read');
-      assert(s.growth===2&&s.coins===5);
-      const coinBefore=s.coins;
-      await simulate('round-read');
-      assert.equal(s.coins,coinBefore);
-      await simulate('step-next');
-      s.drafts.own0='111';
-      s.drafts.own1=q2;
-      await simulate('answer');
-      assert(s.maxUnlocked===2&&lastError.includes('理解题'));
-      s.drafts.own0=q1;
-      assert(independentPage(currentInfo()).includes('给你的作答提示'));
-      assert(independentPage(currentInfo()).includes('买食物或装备'));
-      await simulate('answer');
-      assert.equal(answerIndex,1);
-      assert(currentInfo().me.answerParts[0]===q1&&!currentInfo().me.answers);
-      await simulate('answer');
-      assert.equal(s.maxUnlocked,3);
-      await simulate('step-next');
-      s.drafts['review-ys-0']='这份答案可以多写一个稳定结果的理由。';
-      localForm.score=2;
-      await simulate('review','ys');
-      await simulate('role','host');
-      await simulate('sample-group');
-      assert.equal(s.maxUnlocked,4);
-      await simulate('step-next');
-      s.drafts.post0=q1;
-      await simulate('post');
-      await simulate('hand');
-      assert(currentInfo().me.hand&&currentInfo().posts.some(post=>post.author==='practice'));
-      assert(exchangePage(currentInfo()).includes('去做应用检验'));
-      assert(exchangePage(currentInfo()).includes('示例 · 阿竹'));
-      await simulate('practice-select');
-      assert(currentInfo().me.selected&&!currentInfo().me.hand);
-      await simulate('exchange-tab','2');
-      await simulate('quiz','a');
-      assert(!s.completed[4]&&exchangePage(currentInfo()).includes('答错可以重试'));
-      await simulate('quiz','b');
-      assert(exchangePage(currentInfo()).includes('进入学习感悟'));
-      await simulate('step-next');
-      s.drafts.reflection='111';
-      await simulate('reflection');
-      assert.equal(s.maxUnlocked,5);
-      s.drafts.reflection='我知道怎样用收益来检验有没有队伍想独自换方案了。';
-      await simulate('reflection');
-      await simulate('step-next');
-      assert.equal(s.stage,6);
-      assert(archiveRows().length>=6);
-      viewSelect('house');
-      assert(houseView().includes('我的背包')&&houseView().includes('data-pet-speech'));
-      await simulate('teacher');
-      assert(view==='teacher-demo'&&teacherDemo().includes('教学安排'));
-      assert(!teacherDemo().includes('创建课程并生成课程码'));
-      await simulate('teacher-tab','1');
-      assert(teacherDemo().includes('示例课程名单')&&teacherDemo().includes('随机抽选一位'));
-      await simulate('teacher-select','demo-1');
-      assert(teacherDemo().includes('示例点名已完成')&&demoRoom.selected['demo-1']);
-      await simulate('teacher-tab','2');
-      assert(teacherDemo().includes('应用检验已作答 1 人'));
-      assert(teacherDemo().includes('已被点名'));
-    })();
-  `,sandbox);
+  assert(!html.includes('领蛋并开始演练'));
+  assert(!html.includes('模拟教师点名'));
+  assert(html.includes('五个小队都选“单独下单”'));
+  assert(html.includes('你来啦<br>让我们一起开始学习吧'));
+  assert(html.includes('今天学到了什么？和我分享一下吧！'));
 });
 
 test('EdgeOne Data API adapter detects conflicting updates and revalidates before retry',async ()=>{
@@ -395,16 +317,16 @@ test('the built online pages support gated teacher entry, student joining, and r
     runInNewContext(clientCode+'\nworld.run=code=>eval(code);', {...global,world});
     return {run:world.run,box};
   }
-  assert.deepEqual(await fetch(origin+'/api/classroom').then(r=>r.json()),{ready:true,version:'6.4'});
+  assert.deepEqual(await fetch(origin+'/api/classroom').then(r=>r.json()),{ready:true,version:'7.1'});
   const teacher=client(),b=client();
   await teacher.run('checkClassroom()');
   await teacher.run("action({dataset:{action:'teacher'}})");
-  assert(teacher.box.innerHTML.includes('验证教师身份'));
-  assert(teacher.box.innerHTML.includes('局域网联调时看启动终端'));
+  assert(teacher.box.innerHTML.includes('data-form="password"'));
+  assert(teacher.box.innerHTML.includes('局域网看启动终端'));
   assert(!teacher.box.innerHTML.includes('创建课程并生成课程码'));
   await teacher.run("teacherGateAction(password)");
   assert(teacher.box.innerHTML.includes('创建课程并生成课程码'));
-  await teacher.run("teacherAction('create',{title:'v6.4 教学测试'})");
+  await teacher.run("teacherAction('create',{title:'v7.1 教学测试'})");
   const code=teacher.run('teacherData.code');
   assert.match(code,/^[A-F0-9]{8}$/);
   assert(teacher.box.innerHTML.includes('复制学生入课链接'));
@@ -413,7 +335,7 @@ test('the built online pages support gated teacher entry, student joining, and r
   await a.run('checkClassroom()');
   assert(a.box.innerHTML.includes('领蛋并加入班级')&&a.box.innerHTML.includes('value="'+code+'"'));
   for(const [client,nick] of [[a,'同学甲'],[b,'同学乙']]){
-    await client.run("localForm.nickname='"+nick+"';localForm.code='"+code+"';modeChoice='class';serverReady=true;join()");
+    await client.run("localForm.nickname='"+nick+"';localForm.code='"+code+"';serverReady=true;join()");
     assert(client.box.innerHTML.includes('建立并加入小组'));
   }
   await teacher.run('sync(true)');
@@ -433,6 +355,6 @@ test('the built online pages support gated teacher entry, student joining, and r
   assert(!teacher.box.innerHTML.includes('我们先一起比较收益吧'));
   assert(!teacher.box.innerHTML.includes('保存观察'));
   await b.run("action({dataset:{action:'teacher'}})");
-  assert(b.box.innerHTML.includes('验证教师身份'));
+  assert(b.box.innerHTML.includes('data-form="password"'));
   assert(!b.box.innerHTML.includes('教师控制台'));
 });
