@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7f8f3">
-<title>思伴 · 课堂宠物 v7.1</title>
+<title>思伴 · 课堂宠物 v7.2</title>
 <style>
 :root{--bg:#f7f8f3;--panel:#fff;--ink:#222c25;--muted:#626e64;--line:#e6e9e0;--green:#367451;--green2:#e3f0df;--dark:#24573c;--yellow:#b77c25;--cream:#f6eedb;--radius:24px;--shadow:0 10px 36px #263e2810}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.6}button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;touch-action:manipulation}button:disabled{cursor:not-allowed;opacity:.48}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #91bd95;outline-offset:3px}a{color:var(--green)}h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,4vw,44px);line-height:1.18;letter-spacing:-1.3px;font-weight:700}h2{font-size:clamp(22px,2.4vw,29px);line-height:1.35;letter-spacing:-.7px}h3{font-size:16px;line-height:1.45}p{color:var(--muted)}.small{font-size:13px;color:var(--muted)}.tiny{font-size:12px;color:var(--muted)}.strong{font-weight:700;color:var(--ink)}.pixel{image-rendering:pixelated;image-rendering:crisp-edges}.icon{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;font-size:19px;font-weight:600;font-family:Arial,sans-serif}.wrap{max-width:1440px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;padding:20px 36px;border-bottom:1px solid var(--line);background:#f7f8f3ee;position:sticky;top:0;z-index:10;backdrop-filter:blur(16px)}.brand{display:flex;gap:10px;align-items:center;font-size:21px;font-weight:800;letter-spacing:-.8px}.logo{width:34px;height:34px;background:#e2eedc;border-radius:10px;display:grid;place-items:center}.logo canvas{height:28px;width:28px}.top-actions{display:flex;align-items:center;gap:10px}.tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);padding:5px 10px;background:#eef1e9;border-radius:999px}.coin-display{display:flex;gap:6px;align-items:center;background:#f8eed9;color:#805319;border-radius:100px;padding:8px 12px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.coin{width:19px;height:19px;display:inline-block;vertical-align:middle}.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:13px;padding:12px 18px;min-height:46px;font-weight:680;line-height:1.4;background:#e9eee5;color:var(--ink);transition:background .15s,transform .15s}.btn:hover:not(:disabled){transform:translateY(-1px);background:#dfe7db}.primary{background:var(--green);color:white}.primary:hover:not(:disabled){background:var(--dark)}.ghost{background:transparent;color:var(--green)}.ghost:hover:not(:disabled){background:var(--green2)}.outline{background:white;border:1px solid var(--line);color:var(--ink)}.textbtn{background:none;color:var(--green);font-weight:650;padding:6px 0;min-height:34px}.danger{color:#a74638;background:#fff3ef}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.between{display:flex;justify-content:space-between;align-items:center;gap:14px}.stack{display:flex;flex-direction:column;gap:16px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:28px}.soft{background:#f5f7f0;border:1px solid #e9ede2;border-radius:16px;padding:16px}.info{background:#f3f6ed;border-left:3px solid #99b58d;padding:12px 14px;border-radius:9px;color:#435944;font-size:13px}.label{font-size:13px;font-weight:650;display:block;margin-bottom:7px}.field{width:100%;border:1px solid #dfe4dc;border-radius:13px;background:#fafbf8;padding:12px 14px;color:var(--ink);min-height:48px;outline:none}.field:focus{background:white;border-color:#8ab799}.field[readonly]{color:#667467;background:#f0f2ec}textarea.field{min-height:120px;resize:vertical;line-height:1.75}select.field{padding-right:32px}.inputrow{display:grid;grid-template-columns:1fr 1fr;gap:12px}.sep{height:1px;background:var(--line);margin:3px 0}.notice{color:#8a5b1e;background:#fff5df;border-radius:10px;padding:11px 13px;font-size:13px}.success{background:#e7f2e3;color:#376949;border-radius:12px;font-size:13px;padding:12px 14px;font-weight:600}.faint{color:var(--muted);font-size:13px}.badge{background:#e5efdf;border-radius:7px;padding:3px 8px;color:#356345;font-size:12px;font-weight:650}.error{color:#a13b2c;font-size:13px;min-height:0}.mutedborder{border:1px dashed #dce3d7;border-radius:14px;padding:13px}.text-read{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink);margin-top:4px}.subhead{font-size:13px;color:var(--muted);font-weight:650;letter-spacing:.1px}.layout{display:grid;grid-template-columns:198px 1fr;min-height:calc(100vh - 80px)}.side{display:flex;flex-direction:column;justify-content:space-between;border-right:1px solid var(--line);padding:26px 16px;position:sticky;top:77px;max-height:calc(100vh - 77px)}.side-inner{display:grid;gap:6px}.nav{display:flex;align-items:center;gap:11px;padding:12px 14px;background:transparent;text-align:left;border-radius:13px;color:#617061;font-weight:640;white-space:nowrap}.nav:hover{background:#edf1e8}.nav.active{background:#e3eddc;color:#326344}.nav.active .icon{color:#326344}.side-footer{display:flex;flex-direction:column;gap:8px;padding:9px 10px}.main{padding:32px 38px 45px;min-width:0}.welcome{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:22px}.welcome h1{font-size:30px;letter-spacing:-.9px}.welcome p{font-size:14px;margin-top:6px}.stagebar{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:thin;padding-bottom:8px;margin-bottom:14px}.stagepill{flex:1;min-width:fit-content;text-align:center;background:#edf0e9;color:#738071;padding:9px 12px;border-radius:11px;font-size:12px;white-space:nowrap;font-weight:650}.stagepill.current{color:white;background:var(--green)}.stagepill.done:not(.current){background:#e1efdc;color:#376346}.content-grid{display:grid;grid-template-columns:minmax(280px,.82fr) minmax(380px,1.25fr);gap:20px;align-items:start}.petpanel{padding:0;overflow:hidden;position:sticky;top:104px}.petstage{position:relative;height:280px;isolation:isolate;overflow:hidden;border-radius:23px 23px 0 0;background:#dfebd3;display:flex;justify-content:center;align-items:center}.landscape{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;z-index:-1}.petart{width:200px;height:200px;max-width:73%;max-height:84%;filter:drop-shadow(0 5px 0 #51634018);animation:bob 4s ease-in-out infinite}.petart.hungry{animation:slowbob 5s ease-in-out infinite}.petart.react{animation:hop .65s ease-in-out 1}.pet-bubble{position:absolute;top:16px;left:50%;transform:translateX(-50%);max-width:85%;width:max-content;background:#fffef1e8;color:#436248;border:1px solid #ffffff;border-radius:12px;font-size:12px;padding:7px 11px;text-align:center;box-shadow:0 2px 10px #5f765214}.pet-bubble:after{content:"";position:absolute;width:7px;height:7px;background:#fffef1;left:50%;bottom:-4px;transform:rotate(45deg)}.petpanel .petfoot{padding:21px 22px;display:flex;flex-direction:column;gap:13px}.petname{font-size:23px;font-weight:750;letter-spacing:-.4px}.meterline{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);font-weight:650;margin-bottom:5px}.meter{height:8px;background:#e9eee6;border-radius:20px;overflow:hidden}.meter div{height:100%;background:#78aa72;border-radius:20px;transition:width .4s}.meter.growth div{background:#9d92ba}.meter.hunger div{background:#d7a360}.quickfeed{display:grid;grid-template-columns:1fr 1fr;gap:8px}.quickfeed .btn{font-size:13px;padding:10px 6px}.taskpanel{padding:28px;display:flex;flex-direction:column;gap:18px;min-height:510px}.taskhead{display:grid;gap:5px}.taskhead p{font-size:14px}.tasknum{font-size:12px;color:var(--green);font-weight:750}.task-bottom{display:flex;justify-content:space-between;gap:8px;align-items:center;padding-top:8px;border-top:1px solid var(--line);margin-top:auto}.task-bottom .btn{min-width:84px}.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}.choice{background:white;border:1px solid var(--line);border-radius:18px;text-align:left;padding:15px;min-height:118px;color:var(--ink);display:grid;gap:4px}.choice:hover,.choice.selected{background:#edf4e7;border:2px solid #8cb18a;padding:14px}.choice canvas{width:80px;height:48px}.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:13px}table{border-collapse:collapse;width:100%;font-size:13px;text-align:center}th{background:#f1f4ef;color:#526655;font-weight:650}th,td{padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}tr:last-child td,tr:last-child th{border-bottom:0}td:first-child,th:first-child{text-align:left}tr.target td{background:#e5f0dd;font-weight:700}.seg{display:flex;gap:7px;flex-wrap:wrap}.seg button{border:1px solid var(--line);background:white;padding:8px 12px;border-radius:10px;color:#536056;min-width:40px}.seg button.sel{background:var(--green2);border-color:#96b792;color:var(--dark);font-weight:700}.hint-box{border:1px solid #e5eadf;padding:14px;border-radius:13px;display:grid;gap:10px;background:#f8faf5}.hint-box button{justify-content:flex-start;text-align:left}.hint-detail{background:white;border-radius:10px;padding:12px;font-size:13px;color:#3c513e}.item-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px}.item{position:relative;border:1px solid var(--line);border-radius:17px;background:#fff;padding:15px;display:flex;flex-direction:column;gap:8px;min-width:0}.item canvas{width:100%;height:102px;max-width:130px;align-self:center;object-fit:contain;background:#f5f7f0;border-radius:11px}.item .btn{font-size:13px;padding:9px 9px;width:100%;min-height:41px}.item .tag{align-self:flex-start;font-size:11px}.item.owned{border-color:#a8c4a0}.shopline{display:flex;justify-content:space-between;align-items:center;gap:12px}.shopline h2{font-size:25px}.shopcat{margin-top:22px}.shopcat h3{margin-bottom:10px}.house-grid{display:grid;grid-template-columns:minmax(270px,.85fr) minmax(350px,1.25fr);gap:20px;align-items:start}.record-list{display:grid;gap:13px}.record{padding:18px;border:1px solid var(--line);border-radius:15px;background:#fcfdf9;display:grid;gap:5px}.record h3{font-size:14px;color:#48734d}.record p{color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}.hero-landing{min-height:calc(100vh - 75px);padding:52px 32px 50px;max-width:1200px;margin:auto;display:grid;grid-template-columns:.92fr 1.08fr;gap:30px;align-items:center}.hero-copy{padding:20px 8px}.hero-copy p{margin-top:17px;font-size:16px;max-width:430px;line-height:1.8}.hero-art{height:245px;border-radius:24px;position:relative;isolation:isolate;overflow:hidden;margin:26px 0 0;display:flex;align-items:center;justify-content:center;background:#dcebd5}.hero-art .petart{width:178px;height:178px}.hero-copy .eyebrow{font-size:13px;color:var(--green);font-weight:750;margin-bottom:11px}.onboard{padding:30px}.onboard .head{margin-bottom:18px}.pet-options{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pet-option{border:1px solid var(--line);border-radius:15px;background:#f6f8f1;color:var(--ink);padding:9px 5px;display:grid;gap:3px;justify-items:center;min-width:0}.pet-option canvas{width:94px;height:94px;max-width:100%}.pet-option.chosen{background:#e9f1df;outline:2px solid #91b58b;outline-offset:-2px}.pet-option:hover{background:#edf3e7}.pet-option .small{font-size:11px}.joinbtn{width:100%;font-size:16px;margin-top:2px}.footnote{margin-top:12px;font-size:12px;color:var(--muted);line-height:1.7}.teacher{max-width:1200px;margin:auto;padding:34px}.teacher-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}.teacher .panel{display:grid;gap:16px}.teachersel{display:grid;gap:7px}.group-row{display:grid;grid-template-columns:75px 1fr 1fr;gap:8px;align-items:center}.group-row button{min-height:42px;font-size:14px}.group-row button.sel{background:#dcebd6;color:var(--dark);border-color:#94b58d}.teacher-timeline{display:grid;gap:4px}.teacherstep{display:grid;grid-template-columns:72px 1fr;gap:10px;border-bottom:1px solid var(--line);padding:9px 3px;font-size:14px;align-items:start}.teacherstep.current{background:#ebf3e7;border-radius:9px;padding:9px}.teacherstep small{font-size:12px;color:var(--muted)}.results{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#f1f5ed;border-radius:15px;padding:17px}.stat span{display:block;color:var(--muted);font-size:13px}.stat b{display:block;font-size:33px;font-variant-numeric:tabular-nums;color:var(--green);line-height:1.2;margin-top:4px}.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;background:#22382b;color:#fff;padding:13px 20px;border-radius:14px;box-shadow:0 8px 28px #203a2530;z-index:100;font-size:14px;display:none;text-align:center}.toast.show{display:block;animation:appear .2s ease-out}.modal{position:fixed;inset:0;background:#14251c66;z-index:50;display:grid;place-items:center;padding:18px}.modal-inner{max-width:470px;width:100%;background:#fff;border-radius:24px;box-shadow:0 15px 65px #14251c33;padding:24px;display:grid;gap:16px}.modal-inner h2{font-size:23px}.switchline{display:flex;align-items:center;justify-content:space-between;gap:10px}.switchline input{width:20px;height:20px;accent-color:var(--green)}.mobile-nav{display:none}.no-scroll{overflow:hidden}.flash{animation:appear .25s ease-out}
@@ -237,6 +237,9 @@ body{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-se
 .v6-wrap .panel,.v6-card{box-shadow:none}
 .v6-main-task,.v6-card{gap:14px}
 .v6-heading h1{font-size:clamp(1.7rem,3vw,2.4rem);line-height:1.18}
+.thinking-tip{margin:12px 0 18px;padding:12px 14px;border-left:3px solid #91ab85;border-radius:0 12px 12px 0;background:#f1f4eb;color:#334b3c}
+.thinking-tip p{margin:5px 0 10px;line-height:1.55}
+.thinking-tip .payoff-guide{margin-bottom:0}
 .v6-heading p,.question-task{font-size:1rem;line-height:1.55;color:#3d5144}
 .concept-key{font-size:1.16rem;line-height:1.55;font-weight:630;color:#2c4736}
 .v6-card .question-title{font-size:clamp(1.15rem,2.2vw,1.48rem);line-height:1.42}
@@ -302,12 +305,12 @@ body{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-se
 <script>
 "use strict";
 const PETS=[{id:'dragon',name:'小火龙',egg:'火纹蛋',desc:'黑白龙翼纹',pal:['#67452e','#df8b50','#f5b879','#ffe1ad'],eggPal:['#76543b','#e7a66b','#f9d499','#fff0cc']},{id:'sheep',name:'小羊',egg:'棉云蛋',desc:'粉色卷纹',pal:['#555365','#b4adc8','#e8e5ee','#fffdf5'],eggPal:['#6c607e','#bdb0d9','#e4d9ed','#fff8eb']},{id:'dog',name:'小狗',egg:'爪印蛋',desc:'焦糖色斑纹',pal:['#624c3d','#bf956a','#e4c39b','#fff0d6'],eggPal:['#73563c','#c7a77a','#e8c990','#fff0d2']},{id:'cat',name:'小猫',egg:'猫纹蛋',desc:'灰白色斑纹',pal:['#444','#888','#ccc','#fff'],eggPal:['#444','#888','#ccc','#fff']}];
-const GOODS=[{id:'berry',name:'莓果口粮',type:'food',price:2,desc:'恢复 2 点饱食度',boost:2},{id:'bento',name:'蜂蜜便当',type:'food',price:3,desc:'恢复 3 点饱食度',boost:3},{id:'mint',name:'薄荷皮肤',type:'skin',price:5,desc:'清凉薄荷色',pal:['#315b56','#61b3a0','#acdfc6','#dff5db']},{id:'peach',name:'蜜桃皮肤',type:'skin',price:5,desc:'暖暖蜜桃色',pal:['#9a5c59','#e5958a','#f9c4b2','#ffe2d0']},{id:'lilac',name:'暮紫皮肤',type:'skin',price:5,desc:'柔和丁香紫',pal:['#685578','#a396c4','#d4c5e8','#f1e9f6']},{id:'bow',name:'小领结',type:'accessory',slot:'neck',price:0,desc:'初始赠送'},{id:'leaf',name:'四叶草',type:'accessory',slot:'head',price:0,desc:'初始赠送'},{id:'star',name:'星星发夹',type:'accessory',slot:'head',price:4,desc:'小小的星光'},{id:'scarf',name:'格纹围巾',type:'accessory',slot:'neck',price:4,desc:'软软的保护色'},{id:'glasses',name:'圆框眼镜',type:'accessory',slot:'face',price:4,desc:'认真探索时戴上'},{id:'crown',name:'小小王冠',type:'accessory',slot:'head',price:6,desc:'为勇敢的想法加冕'}];
+const GOODS=[{id:'berry',name:'宠物口粮',type:'food',price:2,desc:'恢复 2 点饱食度',boost:2},{id:'bento',name:'蜂蜜便当',type:'food',price:3,desc:'恢复 3 点饱食度',boost:3},{id:'mint',name:'薄荷皮肤',type:'skin',price:5,desc:'清凉薄荷色',pal:['#315b56','#61b3a0','#acdfc6','#dff5db']},{id:'peach',name:'蜜桃皮肤',type:'skin',price:5,desc:'暖暖蜜桃色',pal:['#9a5c59','#e5958a','#f9c4b2','#ffe2d0']},{id:'lilac',name:'暮紫皮肤',type:'skin',price:5,desc:'柔和丁香紫',pal:['#685578','#a396c4','#d4c5e8','#f1e9f6']},{id:'bow',name:'小领结',type:'accessory',slot:'neck',price:0,desc:'初始赠送'},{id:'leaf',name:'四叶草',type:'accessory',slot:'head',price:0,desc:'初始赠送'},{id:'star',name:'星星发夹',type:'accessory',slot:'head',price:4,desc:'小小的星光'},{id:'scarf',name:'格纹围巾',type:'accessory',slot:'neck',price:4,desc:'软软的保护色'},{id:'glasses',name:'圆框眼镜',type:'accessory',slot:'face',price:4,desc:'认真探索时戴上'},{id:'crown',name:'小小王冠',type:'accessory',slot:'head',price:6,desc:'为勇敢的想法加冕'}];
 const clone=x=>JSON.parse(JSON.stringify(x)); let storageError=false;
 function load(key,base){try{const raw=localStorage.getItem(key);return raw?{...clone(base),...JSON.parse(raw)}:clone(base)}catch(e){storageError=true;return clone(base)}}
 // BEGIN CLASSROOM CORE
 const Classroom = (() => {
-  const version = '7.1';
+  const version = '7.2';
   const choices = {joint:'拼单', solo:'单独下单'};
   const outcomes = {
     win:{label:'胜 · 拼单成功', points:5, xp:3},
@@ -316,9 +319,9 @@ const Classroom = (() => {
   };
   const questions = [
     {name:'理解题', title:'五个小队都选“单独下单”，这是纳什均衡吗？',
-      help:'假设其他四个小队保持单独下单。甲小队继续单独下单能拿几元？单独改成拼单又能拿几元？用这两个金额说明你的判断。'},
+      help:'固定其他四队的选择。比较甲队继续单独下单与改选拼单的返现，用两个金额说明你的判断。'},
     {name:'思辨题', title:'五个小队都选“拼单”，也是纳什均衡吗？怎样让大家都愿意拼单、拿到更多返现？',
-      help:'假设其他四个小队都选拼单。先算甲小队继续拼单和改成单独下单分别拿几元，再比较五队都拼单与都单独下单的返现合计。想一个让大家都愿意拼单的办法，返现规则保持不变。'}
+      help:'固定其他四队都选拼单，比较甲队改选前后的返现。再比较五队全拼单与全单独下单的返现合计，想一个能鼓励大家拼单的办法，保持返现规则不变。'}
   ];
   const roleNames = {host:'主持人',scribe:'记录员',voice:'自由讨论者',challenge:'质疑者',time:'计时者'};
   const roleHints = {host:'邀请每个人说一条理由',scribe:'汇总、检验并提交两题共答',voice:'用数据或例子补充一个观点',challenge:'检查有没有遗漏反例',time:'提醒讨论用时和提交节点'};
@@ -399,11 +402,12 @@ const Classroom = (() => {
       expiresAt:now+8*3600000, phase:'lobby',teams:teamsOf(teams),nextTeam:teams.length+1,members:{},result:null,group:{},groupParts:{},
       reviews:{},posts:{},likes:{},reflectionPosts:{},reflectionLikes:{},chat:{},selected:{},observations:{}};
   }
-  function publicRoom(room) {
+  function publicRoom(room,teacher=false,student=null) {
     const roster=Object.values(room.members);
     return {code:room.code,title:room.title,phase:room.phase,enrolled:roster.filter(m=>!m.bot).length,
       submitted:roster.filter(m=>!m.bot&&m.vote).length,teams:room.teams.map(team=>({
-        ...team,count:roster.filter(m=>m.team===team.id).length
+        id:team.id,name:team.name,confirmed:!!team.confirmed,count:roster.filter(m=>m.team===team.id).length,
+        ...((teacher||student?.team===team.id)&&team.code?{code:team.code}:{})
       }))};
   }
   function addMember(room,{id,tokenHash,name,team=null,pet}) {
@@ -415,60 +419,75 @@ const Classroom = (() => {
       ensure(room.teams.some(t=>t.id===team),'请选择这个班级里的队伍。');
       const peers=Object.values(room.members).filter(m=>m.team===team);
       ensure(peers.length<6,'这一队已有 6 人，请选其他队。',409);
+      room.teams.find(t=>t.id===team).confirmed=false;
       ensure(!peers.some(m=>m.name.toLowerCase()===label.toLowerCase()),'同一队已有这个昵称，请加一个好辨认的后缀。');
     }
     room.members[id]={id,tokenHash,name:label,team,pet:petProfile(pet),vote:null,
       answers:null,answerParts:null,role:null,hand:false,quiz:null,reflection:null};
     return room.members[id];
   }
+  function newTeam(room,name,attributes={}) {
+    const next=room.nextTeam||Math.max(0,...room.teams.map(team=>Number(team.id.slice(1))||0))+1;
+    const team={id:'t'+next,name,...attributes};
+    room.nextTeam=next+1;
+    room.teams.push(team);
+    return team;
+  }
+  function teamLeader(room,team) {
+    return Object.values(room.members).find(member=>member.team===team.id&&member.id===team.leader)
+      ||Object.values(room.members).find(member=>member.team===team.id&&!member.bot);
+  }
   function changeTeam(room,m,action,args){
     ensure(room.phase==='lobby','策略投票已开放，名单已锁定。',409);
-    const roster=Object.values(room.members);
-    const prior=m.team;
-    if(action==='team-create'){
-      const name=clean(args.name,18);
-      ensure(/[\p{L}\p{N}]/u.test(name),'请填写一个小组名称。');
-      const existing=room.teams.find(t=>t.name.normalize('NFKC').toLowerCase()===name.normalize('NFKC').toLowerCase());
-      if(existing?.id===prior)return;
-      ensure(!existing,'已经有同名小组，可直接选择加入。',409);
-      ensure(room.teams.length<48,'课程最多设置 48 个小组。',409);
-      const next=room.nextTeam||Math.max(0,...room.teams.map(t=>Number(t.id.slice(1))||0))+1;
-      const team={id:'t'+next,name,studentCreated:true};
-      room.nextTeam=next+1;
-      room.teams.push(team);
+    const prior=room.teams.find(team=>team.id===m.team);
+    if(action==='team-confirm'){
+      ensure(prior&&teamLeader(room,prior)?.id===m.id,'请由小组发起人确认成员到齐。',403);
+      prior.confirmed=args.ready===true;
+      return;
+    }
+    if(action==='team-leave'){
+      if(!prior)return;
+      m.team=null;
+    }else{
+      const code=typeof args.code==='string'?args.code.trim():'';
+      ensure(/^[0-9]{4}$/.test(code),'请输入 4 位数字小组码。');
+      let team=room.teams.find(team=>team.code===code);
+      if(team?.id===m.team)return;
+      if(!team){
+        ensure(room.teams.length<48||prior?.studentCreated&&teamMembers(room,m).length===1,'课程最多设置 48 个小组。',409);
+        team=newTeam(room,code+' 组',{code,studentCreated:true});
+      }
+      const peers=Object.values(room.members).filter(peer=>peer.team===team.id);
+      ensure(peers.length<6,'这组已有 6 人，请使用其他小组码。',409);
+      ensure(!peers.some(peer=>peer.name.toLowerCase()===m.name.toLowerCase()),'组内已有这个昵称，请联系老师。',409);
+      team.confirmed=false;
+      team.leader=teamLeader(room,team)?.id||m.id;
       m.team=team.id;
-    }else if(action==='team-join'){
-      const id=clean(args.team,12).toLowerCase();
-      const team=room.teams.find(t=>t.id===id);
-      ensure(team,'小组不存在，可从名单里选一个。',404);
-      if(id===prior)return;
-      const peers=roster.filter(p=>p.team===id);
-      ensure(peers.length<6,'这队已满 6 人，请选择其他小组。',409);
-      ensure(!peers.some(p=>p.name.toLowerCase()===m.name.toLowerCase()),'队内已有相同昵称，请选择其他小组或联系老师。',409);
-      m.team=id;
-    }else m.team=null;
-    if(prior&&!roster.some(p=>p.team===prior)){
-      room.teams=room.teams.filter(t=>t.id!==prior||!t.studentCreated);
-      if(room.chat)delete room.chat[prior];
+    }
+    if(prior){
+      prior.confirmed=false;
+      prior.leader=teamLeader(room,prior)?.id||null;
+      if(prior.studentCreated&&!Object.values(room.members).some(peer=>peer.team===prior.id)){
+        room.teams=room.teams.filter(team=>team.id!==prior.id);
+        if(room.chat)delete room.chat[prior.id];
+      }
     }
   }
-  function canOpen(room) {
-    return Object.values(room.members).some(m=>!m.bot);
+  function classReadiness(room) {
+    const students=Object.values(room.members).filter(member=>!member.bot);
+    const occupied=new Set(students.map(member=>member.team).filter(Boolean));
+    return {
+      ungrouped:students.filter(member=>!occupied.has(member.team)).length,
+      pending:room.teams.filter(team=>occupied.has(team.id)&&!team.confirmed).length,
+      students:students.length
+    };
   }
-  function prepareTeams(room,botChoice) {
+  function prepareTeams(room,botChoice,useBots) {
     const roster=Object.values(room.members);
     const count=id=>roster.filter(member=>member.team===id).length;
-    const addTeam=name=>{
-      const team={id:'t'+room.nextTeam++,name};
-      room.teams.push(team);
-      return team;
-    };
-    for(const member of roster.filter(member=>!member.team)){
-      const team=room.teams.find(t=>count(t.id)<6)||addTeam('小队 '+room.nextTeam);
-      member.team=team.id;
-    }
-    room.teams=room.teams.filter(t=>count(t.id)>0);
-    if(room.teams.length===1)addTeam('陪练小队');
+    room.teams=room.teams.filter(team=>count(team.id)>0);
+    if(!useBots)return;
+    if(room.teams.length===1)newTeam(room,'陪练小队',{botOnly:true});
     room.botChoice=botChoice==='joint'?'joint':'solo';
     for(const team of room.teams){
       const people=count(team.id);
@@ -498,7 +517,7 @@ const Classroom = (() => {
       const members=Object.values(room.members).filter(m=>m.team===team.id);
       const joint=members.filter(m=>m.vote==='joint').length;
       const solo=members.filter(m=>m.vote==='solo').length;
-      return {...team,members:members.length,joint,solo,votes:joint+solo,
+      return {id:team.id,name:team.name,members:members.length,joint,solo,votes:joint+solo,
         choice:joint+solo===0?null:joint>solo?'joint':'solo'};
     });
   }
@@ -528,7 +547,9 @@ const Classroom = (() => {
     return student.team?Object.values(room.members).filter(m=>m.team===student.team):[];
   }
   function allowedRoles(size) {
-    if(size<=3)return ['host','scribe','voice'];
+    if(size===1)return ['scribe'];
+    if(size===2)return ['host','scribe'];
+    if(size===3)return ['host','scribe','voice'];
     return ['host','scribe','voice','challenge','time'];
   }
   function roleCapacity(size,role){return role==='voice'&&size===6?2:1;}
@@ -539,7 +560,7 @@ const Classroom = (() => {
     const others=members.filter(x=>x.id!==m.id);
     ensure(others.filter(x=>x.role===role).length<roleCapacity(members.length,role),'该角色刚被队友选走，请刷新后重新选择。',409);
     const allRoles=others.map(x=>x.role).concat(role);
-    const missing=['host','scribe','voice'].filter(r=>!allRoles.includes(r)).length;
+    const missing=allowedRoles(Math.min(members.length,3)).filter(r=>!allRoles.includes(r)).length;
     ensure(allRoles.filter(r=>!r).length>=missing,'请为还未分配的主持人、记录员和自由讨论者保留席位。',409);
     m.role=role;
   }
@@ -549,7 +570,7 @@ const Classroom = (() => {
 
   const authorOf=post=>post.author||post.id;
   function updateStudent(room,m,action,args) {
-    if(action==='team-create'||action==='team-join'||action==='team-leave'){
+    if(action==='team-join'||action==='team-leave'||action==='team-confirm'){
       changeTeam(room,m,action,args);return;
     }
     if(action==='pet-profile'){m.pet=petProfile(args);return;}
@@ -588,7 +609,9 @@ const Classroom = (() => {
     ensure(m.answers,'请先提交两道个人初答。',409);
     if(action==='review'){
       const target=room.members[args.target];
-      ensure(target?.team===m.team&&target.id!==m.id&&target.answers,'请选择已提交初答的其他组员。');
+      const solo=teamMembers(room,m).length===1;
+      ensure(target?.team===m.team&&(solo?target.id===m.id:target.id!==m.id)&&target.answers,
+        solo?'请先保存自己的两道初答。':'请选择已提交初答的其他组员。');
       const score=Number(args.score);
       ensure([1,2,3].includes(score),'请选一个符合答案表现的等级。');
       const note=clean(args.note,300),err=inputError(note,'review');
@@ -624,6 +647,15 @@ const Classroom = (() => {
       return;
     }
     ensure(discussionReady(room,m),'请先完成互评、选角色并阅读小组共答。',409);
+    if(action==='post-draft'){
+      const q=Number(args.q);
+      ensure(q===0||q===1,'请选择对应的问题。');
+      const text=clean(args.text,300);
+      ensure(text,'请先写下想保存的观点。');
+      m.privatePosts||=['',''];
+      m.privatePosts[q]=text;
+      return;
+    }
     if(action==='post'){
       const q=Number(args.q),text=clean(args.text,300),err=inputError(text,'reason');
       ensure(q===0||q===1,'请选择对应的问题。');
@@ -671,8 +703,11 @@ const Classroom = (() => {
     if(action==='open'){
       if(room.phase==='voting')return;
       ensure(room.phase==='lobby','本班第一轮已结算。新课请创建新班级。',409);
-      ensure(canOpen(room),'至少一位学生入课后可以开票。',409);
-      prepareTeams(room,args.botChoice);
+      const {students,ungrouped,pending}=classReadiness(room);
+      ensure(students,'至少一位学生入课后可以开票。',409);
+      ensure(!ungrouped,'还有学生未加入小组，请等所有学生完成分组。',409);
+      ensure(!pending,'还有小组未确认到齐，请等各组发起人确认。',409);
+      prepareTeams(room,args.botChoice,students===1||args.bots===true);
       room.phase='voting';
       return;
     }
@@ -699,7 +734,7 @@ const Classroom = (() => {
     if(result&&m.vote)entries.push({id:'round',coins:result.points,xp:result.xp,label:'拼单结算'});
     if(m.catchup)entries.push({id:'catchup',coins:0,xp:1,label:'补学已完成'});
     if(m.answers)entries.push({id:'answer',coins:4,xp:1,label:'完成个人初答'});
-    if(ownReviews(room,m.id).length)entries.push({id:'review',coins:4,xp:1,label:'完成同伴互评'});
+    if(ownReviews(room,m.id).length)entries.push({id:'review',coins:4,xp:1,label:teamMembers(room,m).length===1?'完成个人自检':'完成同伴互评'});
     if(discussionReady(room,m))entries.push({id:'group',coins:1,xp:1,label:'完成小组共答'});
     if(Object.values(room.posts).some(p=>authorOf(p)===m.id))entries.push({id:'written',coins:1,xp:0,label:'发布班级观点'});
     if(m.reflection)entries.push({id:'reflect',coins:4,xp:1,label:'记录学习收获'});
@@ -730,24 +765,27 @@ const Classroom = (() => {
       quizTried:count(m=>m.quiz!=='未作答'),quizPassed:count(m=>m.quiz==='答对'),reflected:count(m=>m.reflected)};
   }
   function snapshot(room,teacher,m) {
-    const info={...publicRoom(room),result:room.result,teacher,expiresAt:room.expiresAt};
+    const info={...publicRoom(room,teacher,m),result:room.result,teacher,expiresAt:room.expiresAt};
+    const readiness=classReadiness(room);
     if(teacher){
       const roster=Object.values(room.members).map(player=>memberStatus(room,player));
-      return {...info,readyToOpen:canOpen(room), roster:roster.map(p=>({...p,answers:room.members[p.id].answers})),metrics:metrics(roster.filter(p=>!p.bot)),
+      return {...info,readyToOpen:!!readiness.students&&!readiness.ungrouped&&!readiness.pending,readiness, roster:roster.map(p=>({...p,answers:room.members[p.id].answers})),metrics:metrics(roster.filter(p=>!p.bot)),
         teamMetrics:Object.fromEntries(room.teams.map(t=>[t.id,metrics(roster.filter(p=>!p.bot&&p.team===t.id))])),
         group:room.group,observations:room.observations};
     }
     const peers=teamMembers(room,m);
+    const myTeam=room.teams.find(team=>team.id===m.team);
     const posts=discussionReady(room,m)?withLikes(room.posts,room.likes,m.id):[];
     const reflections=m.quiz===quiz.correct?withLikes(room.reflectionPosts||{},room.reflectionLikes||{},m.id):[];
     const reviews=ownReviews(room,m.id);
     return {...info,me:{...memberStatus(room,m),vote:m.vote,catchup:!!m.catchup,
-      answers:m.answers,answerParts:m.answerParts||m.answers,reflection:m.reflection,quizChoice:m.quiz,canExchange:discussionReady(room,m)},
+      answers:m.answers,answerParts:m.answerParts||m.answers,reflection:m.reflection,quizChoice:m.quiz,
+      teamLead:!!myTeam&&teamLeader(room,myTeam)?.id===m.id,privatePosts:m.privatePosts||[],canExchange:discussionReady(room,m)},
       peers:peers.map(p=>({id:p.id,name:p.name,bot:!!p.bot,pet:petProfile(p.pet),role:p.role,hasVoted:!!p.vote,answered:!!p.answers,answers:m.answers?p.answers:null})),
-      teamMessages:room.chat?.[m.team]||[],ownReviews:reviews,receivedReviews:Object.values(room.reviews).filter(r=>r.target===m.id)
+      teamMessages:room.chat?.[m.team]||[],ownReviews:reviews,receivedReviews:Object.values(room.reviews).filter(r=>r.target===m.id&&r.author!==m.id)
         .map(r=>({name:room.members[r.author]?.name,q:r.q,score:r.score,note:r.note})),
       group:room.group[m.team]||null,groupParts:m.role==='scribe'?room.groupParts?.[m.team]||null:null,
-      posts,reflections,rewards:rewards(room,m)};
+      posts,reflections,rewards:rewards(room,m),readiness};
   }
 
   return {version,choices,outcomes,questions,roleNames,roleHints,quiz,steps,ClassroomError,
@@ -874,7 +912,7 @@ function learningPetHint(step,q=answerIndex){
 }
 function shortField(name,label,placeholder,opts={}){
   const value=opts.secret?'':localForm[name]||'';
-  return '<label class="v6-field">'+label+'<input class="field" data-form="'+name+'" type="'+(opts.secret?'password':'text')+'" autocomplete="'+(opts.secret?'current-password':'off')+'" maxlength="'+(opts.max||40)+'" placeholder="'+esc(placeholder)+'" value="'+esc(value)+'"></label>';
+  return '<label class="v6-field">'+label+'<input class="field" data-form="'+name+'"'+(opts.numeric?' inputmode="numeric" pattern="[0-9]{4}"':'')+' type="'+(opts.secret?'password':'text')+'" autocomplete="'+(opts.secret?'current-password':'off')+'" maxlength="'+(opts.max||40)+'" placeholder="'+esc(placeholder)+'" value="'+esc(value)+'"></label>';
 }
 function seqNext(i,relabel=''){
   return '<div class="v6-actions lesson-actions">'+(s.completed[i]&&i<6?btn(relabel||nextText[i],'step-next'):'')
@@ -892,10 +930,11 @@ function petLine(){
     if(outcome==='loss')return '呜，这回落单啦，拿到 1 元。下次我们先找个拼单搭子！';
   }
   if(s.growth<2)return s.growth===0?'咚咚，我在蛋壳里！等你投完票就来见你～':'蛋壳松动啦！出结果我就钻出来～';
-  if(s.sat<=1)return '咕噜咕噜，我想吃颗莓果。我们先参加课堂攒点金币吧～';
+  if(s.sat<=1)return '咕噜咕噜，肚子空空，想吃点东西啦～认真写下你的想法，给我攒点口粮钱吧！';
   const participation=Object.keys(s.earned).filter(key=>/:(answer|review|group|reflect)$/.test(key)).length;
-  if(s.growth>=3&&participation>=2)return '我又长大了。说说你今天想通了什么？';
-  if(s.sat===3)return '嗝，莓果真甜！下一题也一起想吧～';
+  if(s.growth>=3&&participation>=2)return '你每认真想一步，我就长大一点。看，我又长高啦～';
+  if(s.stage===2)return '我陪你安静想一会儿～先写自己的判断，再用返现金额给它找个理由吧！';
+  if(s.sat===3)return '嗝，吃饱啦！下一题也一起想吧～';
   return '钻出来啦！刚才你为什么这么选？悄悄告诉我吧～';
 }
 function petStatus(){return s.growth<2?(s.growth===1?'破壳中':'待孵化'):(s.sat<=1?'肚子饿了':s.growth>=3?'成长形态':'活力满满');}
@@ -906,13 +945,13 @@ function petCard(){
   const hungry=s.growth>=2&&s.sat<=1;
   const metrics='<div class="petmetrics"><div><div class="meterline"><span>'+(s.growth<2?'爱心':'饱食度')+'</span><span>'+s.sat+'/3</span></div><div class="meter '+(hungry?'hunger':'')+'"><div style="width:'+s.sat/3*100+'%"></div></div></div>'
     +'<div><div class="meterline"><span>本课经验</span><span>'+s.lessonXp+' XP</span></div><div class="meter growth"><div style="width:'+Math.min(100,25*s.lessonXp)+'%"></div></div></div></div>'
-    +'<p class="small">'+esc(s.lastAction)+'</p>';
+    +'<p class="small">'+esc(s.lastAction.replaceAll('莓果','食物'))+'</p>';
   return '<section class="panel petpanel v6-pet '+(hungry?'pet-hungry':'')+'">'
     +'<div class="petstage">'+pcanvas('landscape','landscape')
     +petSpeech()
     +pcanvas('current','petart outcome-'+roundOutcome()+' '+(hungry?'hungry':'')+(reaction?' react':''))+'</div><div class="petfoot">'
     +'<div class="between"><div><div class="petname">'+esc(s.petName||'我的伙伴')+'</div><div class="small">'+petStatus()+'</div></div><span class="tag">'+s.coins+' 金币</span></div>'
-    +'<div class="quickfeed">'+btn(s.growth<2?'补充营养 · 2 币':'买莓果并喂 · 2 币','quickfeed','primary')
+    +'<div class="quickfeed">'+btn(s.growth<2?'补充营养 · 2 币':'买食物并喂 · 2 币','quickfeed','primary')
     +btn(view==='house'?'回课堂':'去小屋','nav','outline',dataAttr('value',view==='house'?'class':'house'))+'</div>'
     +disclosure('成长详情',metrics,'pet-growth')+'</div></section>';
 }
@@ -1026,8 +1065,8 @@ function pairForm(prefix,answers){
   const stored=answers?.[answerIndex];
   const labels=C.questions.map((question,i)=>question.name+(answers?.[i]?' ✓':''));
   return tabs(labels,answerIndex,'answer-tab','题目')
-    +'<h2 class="question-title">'+q.title+'</h2><p class="question-task">'+q.help+'</p>'
-    +payoffGuide()
+    +'<h2 class="question-title">'+q.title+'</h2><aside class="thinking-tip" aria-label="思考提示">'
+    +'<strong>思考提示</strong><p>'+q.help+'</p>'+payoffGuide()+'</aside>'
     +textBox(field,prefix==='own'?'我的回答':'小组共同答案','',stored||'',450)
     +learningPetHint(prefix);
 }
@@ -1047,31 +1086,33 @@ function independentPage(info){
     +panel('',pairForm('own',info?.me?.answerParts||info?.me?.answers)
       +errors()+successLine()+'<div class="v6-actions">'+btn('保存'+C.questions[answerIndex].name,'answer',s.completed[2]?'outline':'primary')
       +'<span class="action-note">供组内互评和教师查看</span></div>')
-    +seqNext(2)+reference(info)+aiHint();
+    +reference(info)+aiHint()+seqNext(2);
 }
 function reviewWidget(info){
   if(!info?.me?.answers)return statusCard('先保存两题初答');
-  const others=info.peers.filter(peer=>peer.id!==info.me.id&&peer.answers);
+  const selfCheck=info.peers.length===1;
+  const others=info.peers.filter(peer=>(selfCheck||peer.id!==info.me.id)&&peer.answers);
   if(!others.length)return statusCard('等待组员提交初答','可以先分工。');
   const target=others.find(p=>p.id===localForm.peer)||others[0];
   const q=Number(localForm.reviewQ||0);
   const old=info.ownReviews.find(rev=>rev.target===target.id);
-  return '<div class="v6-peer-grid">'+others.map(p=>actionButton(esc(p.name), 'peer',p.id,p.id===target.id)).join('')+'</div>'
-    +tabs(['理解题','思辨题'],q,'review-q','组员答案')
+  return '<div class="v6-peer-grid">'+others.map(p=>actionButton(selfCheck?'我的初答':esc(p.name), 'peer',p.id,p.id===target.id)).join('')+'</div>'
+    +tabs(['理解题','思辨题'],q,'review-q',selfCheck?'我的答案':'组员答案')
     +'<h3>'+C.questions[q].title+'</h3><blockquote class="v6-quote">'+esc(target.answers[q])+'</blockquote>'
     +'<label class="v6-field">依据清楚吗？<select class="field" data-form="score"><option value="">先选一个等级</option>'
     +[[1,'1 · 有判断，缺少依据'],[2,'2 · 有理由，可以再核对金额'],[3,'3 · 判断和金额依据都清楚']].map(([id,label])=>
       '<option value="'+id+'" '+(Number(localForm.score??old?.score)===id?'selected':'')+'>'+label+'</option>').join('')+'</select></label>'
-    +textBox('review-'+target.id+'-'+q,'给队友一条具体建议','如：可以补上改选后的分数',old?.q===q?old.note:'',300)
-    +learningPetHint('review',q)
-    +btn(old?'更新这条互评':'提交互评','review','primary',dataAttr('value',target.id))
+    +textBox('review-'+target.id+'-'+q,selfCheck?'给自己的答案写一条改进建议':'给队友一条具体建议','如：可以补上改选后的金额',old?.q===q?old.note:'',300)
+    +(!selfCheck?learningPetHint('review',q):'')
+    +btn(selfCheck?'保存自检':old?'更新这条互评':'提交互评','review','primary',dataAttr('value',target.id))
     +(info.receivedReviews.length?disclosure('我收到的建议（'+info.receivedReviews.length+'）',
       info.receivedReviews.map(r=>'<p><strong>'+esc(r.name)+'</strong> · '+C.questions[r.q].name+' · '+r.score+' 分</p><blockquote class="v6-quote">'+esc(r.note)+'</blockquote>').join(''),'received-reviews'):'');
 }
 function roleWidget(info){
   if(!info?.peers)return statusCard('等待班级同步');
   const namesOf=role=>info.peers.filter(peer=>peer.role===role);
-  return '<p>主持人、记录员和自由讨论者各需至少 1 人。</p><div class="v6-pick-roles">'
+  const required=C.allowedRoles(Math.min(info.peers.length,3)).map(role=>C.roleNames[role]);
+  return '<p>本组需要'+required.join('、')+'。</p><div class="v6-pick-roles">'
     +C.allowedRoles(info.peers.length).map(role=>{
       const taken=namesOf(role),cap=C.roleCapacity(info.peers.length,role);
       return '<div class="v6-role"><div><strong>'+C.roleNames[role]+'</strong><p>'+C.roleHints[role]+'</p>'
@@ -1085,13 +1126,13 @@ function groupWidget(info){
   const both=C.questions.map((q,i)=>'<article><h3>'+q.name+'</h3><p>'+q.title+'</p>'+(shared?'<blockquote class="v6-quote">'+esc(shared.answers[i])+'</blockquote>':'')+'</article>').join('');
   if(info.me.role!=='scribe')return (shared?'':statusCard('等待记录员提交'))+both+(shared?'<p class="action-note">记录员 '+esc(shared.by)+'</p>':'')
     ;
-  const prerequisite=!info.ownReviews.length?'保存前，先完成一次互评。':info.peers.some(peer=>!peer.role)?'保存前，请全组完成分工。':'';
+  const prerequisite=!info.ownReviews.length?(info.peers.length===1?'保存前，先完成自检。':'保存前，先完成一次互评。'):info.peers.some(peer=>!peer.role)?'保存前，请全组完成分工。':'';
   return (prerequisite?'<p class="question-task">'+prerequisite+'</p>':'')+pairForm('group',info.groupParts||shared?.answers)
     +'<div class="v6-actions">'+btn('保存小组'+C.questions[answerIndex].name,'group',s.completed[3]?'outline':'primary')
     +'<span class="action-note">两题齐后全组可见</span></div>';
 }
 function discussionPage(info){
-  const tabsList=['互评初答','选择角色','小组共答'];
+  const tabsList=[info?.peers.length===1?'自检初答':'互评初答','选择角色','小组共答'];
   return stageHeading(3,'一起检查两道题')
     +tabs(tabsList,groupTab,'group-tab','讨论步骤')
     +panel('',[reviewWidget,roleWidget,groupWidget][groupTab](info)+errors()+successLine())
@@ -1133,8 +1174,9 @@ function exchangePage(info){
   const old=posts.find(post=>(post.author||post.id)===me.id&&post.q===question);
   const write=tabs(C.questions.map(q=>q.name),question,'post-q','观点对应的问题')
     +'<h2 class="question-title">'+C.questions[question].title+'</h2>'
-    +textBox('post'+question,'写下判断和一条依据','',old?.text||'',300)+learningPetHint('post',question)
-    +'<div class="v6-actions">'+btn(old?'更新班级观点':'发布到班级','post','outline')+'</div>';
+    +textBox('post'+question,'写下判断和一条依据','',me.privatePosts?.[question]||old?.text||'',300)+learningPetHint('post',question)
+    +'<div class="v6-actions">'+btn(old?'更新班级观点':'发布到班级','post','primary')
+    +btn('保存到思考记录','post-draft','outline')+'</div>';
   return stageHeading(4,'分享你的判断')+phaseTabs+speak
     +panel('','<div class="v63-subnav" role="group" aria-label="书面交流">'+actionButton('写观点','exchange-view','compose',exchangeView==='compose')
       +actionButton('看看大家的观点（'+posts.length+'）','exchange-view','feed',exchangeView==='feed')+'</div>'
@@ -1159,7 +1201,8 @@ function archiveRows(){
   const r=s.ownRecord||{};
   return [['个人理解题',r.answers?.[0]],['个人思辨题',r.answers?.[1]],
     ['收到的互评',r.reviews?.map(x=>x.name+'：'+x.note).join('\n')],['小组理解题',r.group?.[0]],
-    ['小组思辨题',r.group?.[1]],['课堂表达',r.post],['收获',r.reflection]].filter(([,value])=>value);
+    ['小组思辨题',r.group?.[1]],['课堂表达',r.post],
+    ['私人观点 · 理解题',r.privatePosts?.[0]],['私人观点 · 思辨题',r.privatePosts?.[1]],['收获',r.reflection]].filter(([,value])=>value);
 }
 function recordsMarkup(rows){
   return rows.length?rows.map(([label,value])=>'<article class="v6-post"><h3>'+esc(label)+'</h3><p>'+esc(value)+'</p></article>').join('')
@@ -1199,7 +1242,7 @@ function itemCard(g){
 }
 function houseView(){
   const products=(type)=>'<div class="item-grid">'+GOODS.filter(g=>g.type===type).map(itemCard).join('')+'</div>';
-  const ledger=s.ledger.length?s.ledger.slice().reverse().map(l=>'<div class="between ledger-row"><span>'+esc(l.text)+'</span>'
+  const ledger=s.ledger.length?s.ledger.slice().reverse().map(l=>'<div class="between ledger-row"><span>'+esc(l.text.replaceAll('莓果','食物'))+'</span>'
     +'<strong>'+(l.delta>0?'+':'')+(l.delta||'')+'</strong></div>').join(''):'<p>暂无金币记录。</p>';
   return '<div class="v6-heading"><h1>宠物小屋</h1></div><div class="house-grid">'+petCard()
     +panel('食物',products('food')+(s.growth<2?'<p class="action-note">孵化后可使用皮肤与配饰。</p>':'')
@@ -1209,6 +1252,7 @@ function houseView(){
 }
 function classView(){
   const info=currentInfo();
+  if(!info||info.phase==='lobby')return teamView();
   const stage=[guidePage,roundPage,independentPage,discussionPage,exchangePage,reflectionPage,summaryPage][s.stage]||guidePage;
   const teamLabel=info?.peers?.length?'我的小组 · '+info.peers.length+' 人':'我的小组';
   const menu='<div class="v6-stage"><div class="between"><span>'+esc(s.teamName||'未分组')+'</span>'
@@ -1235,20 +1279,23 @@ function teamView(){
     +(info?esc(info.title)+' · 课程码 '+esc(info.code):'等待课程同步')+'</p></div>';
   if(!info)return heading+statusCard('正在连接课程',esc(syncMessage))+btn('刷新组队情况','sync');
   const me=info.me, team=info.teams.find(x=>x.id===me.team);
-  const waiting=info.phase==='lobby'&&!team?statusCard('已入课，请加入一组'):'';
+  const lobby=info.phase==='lobby';
+  const {ungrouped,pending}=info.readiness;
+  const waiting=lobby?statusCard(team?'等待老师开始':'先加入小组',
+    ungrouped?'还有 '+ungrouped+' 人未分组。':pending?'还有 '+pending+' 组待确认到齐。':'已全部到齐，等老师开放投票。'):'';
   const continueButton=btn(s.stage===0?'进入课堂导学':'返回课堂','nav','primary',dataAttr('value','class'));
+  const confirmation=team&&(team.confirmed?'本组已确认到齐':'本组待确认');
   const members=team?panel(esc(team.name)+' · '+team.count+' 人','<div class="team-members">'+info.peers.map(peer=>
       '<div class="team-member">'+memberPet(peer.id===me.id?sharedPet(s.pet,s.petName):peer.pet)
-      +'<div><strong>'+esc(peer.name)+(peer.id===me.id?'（我）':'')+'</strong><p class="small">'+esc(C.roleNames[peer.role]||'待分工')
+      +'<div><strong>'+esc(peer.name)+(peer.id===me.id?'（我）':'')+'</strong><p class="small">'+esc(C.roleNames[peer.role]||(lobby?'已到场':'待分工'))
       +(peer.answered?' · 已交初答':peer.hasVoted?' · 已投票':'')+'</p></div></div>').join('')+'</div>'
-      +'<div class="v6-actions">'+continueButton+'</div>'):'';
-  const teamActions=info.phase==='lobby'?panel('选择小组',
-    '<div class="v6-roster">'+info.teams.map(x=>'<div class="between"><span>'+esc(x.name)+' · '+x.count+'/6</span>'
-      +(x.id===me.team?'<strong>已加入</strong>':btn('加入','team-join','outline',dataAttr('value',x.id)+' '+(x.count>=6?'disabled':'')))+'</div>').join('')
-      +(!info.teams.length?'<p>还没有小组，可以先建立一个。</p>':'')+'</div>'
-    +disclosure('建立小组',shortField('newTeam','小组名称','如：松果队',{max:18})
-      +'<div class="v6-actions">'+btn('建立并加入小组','team-create')+'</div>','new-team',!info.teams.length)
-    +(team?btn('离开本组','team-leave','ghost'):'')):'';
+      +(lobby?'<p role="status">'+confirmation+(team.code?' · 小组码 '+esc(team.code):'')+'</p>'
+        +'<div class="v6-actions">'+(me.teamLead?btn(team.confirmed?'取消到齐确认':'确认本组到齐','team-confirm',team.confirmed?'outline':'primary'):'')
+        +btn('离开本组','team-leave','ghost')+'</div>':'<div class="v6-actions">'+continueButton+'</div>')):'';
+  const teamActions=lobby?panel(team?'换组':'加入小组',
+    shortField('groupCode','4 位数字小组码','如：0826',{max:4,numeric:true})
+    +'<p class="action-note">与你的组员输入同一个小组码。发起人看到全组到齐后，点击确认。</p>'
+    +btn(team?'加入新小组':'加入小组','team-join',team?'outline':'primary')):'';
   const messages=info.teamMessages;
   const chat=team?panel('组内留言',''
     +'<div class="team-chat" aria-label="最近留言">'+(messages.length?messages.slice(-12).map(msg=>
@@ -1257,8 +1304,7 @@ function teamView(){
     +'<span class="action-note">'+'仅同组可见'+'</span></div>'
     +(teamNoticeInChat?errors()+successLine():'')):'';
   const update=syncMessage?'<p class="small" role="status">'+esc(syncMessage)+'</p>':'';
-  return heading+waiting+update+(!teamNoticeInChat||!team?errors()+successLine():'')+members+teamActions+chat
-    +(!team?'<div class="v6-actions">'+continueButton+'</div>':'');
+  return heading+waiting+update+(!teamNoticeInChat||!team?errors()+successLine():'')+members+teamActions+chat;
 }
 function teacherGuide(){
   return panel('教学安排',lessonPlan(true))
@@ -1302,13 +1348,20 @@ function teacherControl(info){
     +(ungrouped.length?'<p>待分组 '+ungrouped.length+' 人 · '+ungrouped.slice(0,3).map(m=>esc(m.name)).join('、')
       +(ungrouped.length>3?'等':'')+'</p>':'')
     +(playerCount?disclosure('查看课程名单（'+playerCount+'）','<div class="v6-badges">'
-      +info.teams.map(x=>'<span>'+esc(x.name)+' '+x.count+' 人</span>').join('')+'</div>'
+      +info.teams.map(x=>'<span>'+esc(x.name)+' '+x.count+' 人'+(info.phase==='lobby'&&x.count?(x.confirmed?' · 已确认':' · 待确认'):'')+'</span>').join('')+'</div>'
       +info.roster.map(m=>'<p>'+esc(m.name)+' · '+esc(namedTeam(info.teams,m.team))+'</p>').join(''),'teacher-roster')
       :'<p>等待学生入课</p>'));
   let ballot;
   if(info.phase==='lobby'){
-    ballot=(info.readyToOpen?'<p>开票时自动分配未入组同学，并在需要时补入机器人陪练。</p>'
-      +'<label class="v6-field">陪练小队的选法<select class="field" data-form="botChoice"><option value="solo">单独下单</option><option value="joint" '+(localForm.botChoice==='joint'?'selected':'')+'>拼单</option></select></label>':'<p>等至少一位学生入课。</p>')+btn('开放投票','teacher-open','primary',info.readyToOpen?'':'disabled');
+    const botsOn=playerCount===1||localForm.botMode==='on';
+    const botSetting=playerCount===1?'<p>只有 1 位学生，开票时自动加入机器人陪练。</p>'
+      :playerCount>1?'<label class="v6-field">机器人陪练<select class="field" data-form="botMode"><option value="off">关闭</option>'
+        +'<option value="on" '+(botsOn?'selected':'')+'>开启 · 小组不足 3 人时补员</option></select></label>':'';
+    ballot=(!playerCount?'<p>等待学生入课。</p>':'<p>'+info.readiness.ungrouped+' 人未分组 · '
+      +info.readiness.pending+' 组待确认</p>')+botSetting
+      +(botsOn?'<label class="v6-field">陪练小队的选法<select class="field" data-form="botChoice"><option value="solo">单独下单</option><option value="joint" '
+        +(localForm.botChoice==='joint'?'selected':'')+'>拼单</option></select></label>':'')
+      +btn('开放投票','teacher-open','primary',info.readyToOpen?'':'disabled');
   }else if(info.phase==='voting'){
     ballot='<p class="concept-key">'+votes+' / '+playerCount+' 人已投票</p>'
       +'<p>'+'真人投齐后自动结算。'+'</p>'
@@ -1413,7 +1466,8 @@ function viewSelect(target){
   if(view==='teacher'||s.joined)void sync();
 }
 function setStage(n){
-  if(!Number.isInteger(n)||n<0||n>s.maxUnlocked||n>6)return;
+  const info=currentInfo();
+  if(!info||info.phase==='lobby'||!Number.isInteger(n)||n<0||n>s.maxUnlocked||n>6)return;
   if(n===s.stage){lessonMenu=false;render();return;}
   if((n===3||n===5)&&!s.decay[n]&&s.growth>=2){s.decay[n]=true;s.sat=Math.max(0,s.sat-1);}
   s.stage=n;stageAt=Date.now();lastInput=Date.now();reminderText='';
@@ -1430,6 +1484,7 @@ function updateArchive(info){
   if(!info?.me)return;
   const r=s.ownRecord;
   if(info.me.answers)r.answers=info.me.answers;
+  if(info.me.privatePosts?.length)r.privatePosts=info.me.privatePosts;
   if(info.receivedReviews.length)r.reviews=info.receivedReviews;
   if(info.group)r.group=info.group.answers;
   const posts=info.posts.filter(p=>(p.author||p.id)===info.me.id);
@@ -1637,9 +1692,10 @@ async function join(){
 function doCommerce(a,v){
   const g=good(v);
   if(a==='quickfeed'){
-    if(s.sat===3)return notify('小伙伴已经吃饱啦。');
-    if(s.coins<2)return notify('还需要 2 金币。参与课堂后可以来买莓果。');
-    s.coins-=2;s.sat=Math.min(3,s.sat+2);ledger('购买莓果并喂养',-2);
+    if(s.stage===2)return '我陪你安静想一会儿～先写自己的判断，再用返现金额给它找个理由吧！';
+  if(s.sat===3)return notify('小伙伴已经吃饱啦。');
+    if(s.coins<2)return notify('还需要 2 金币。参与课堂后可以来买食物。');
+    s.coins-=2;s.sat=Math.min(3,s.sat+2);ledger('购买食物并喂养',-2);
   }
   if(a==='buy'){
     if(!g||s.coins<g.price||(g.type!=='food'&&has(v)))return;
@@ -1749,7 +1805,7 @@ async function action(el){
     case 'join':await join();break;
     case 'guide-back':s.guide=Math.max(0,s.guide-1);persist();render();window.scrollTo({top:0});break;
     case 'guide-next':s.guide=Math.min(3,s.guide+1);persist();render();window.scrollTo({top:0});break;
-    case 'guide-complete':if(s.guide===3){completeStage(0);setStage(1);}break;
+    case 'guide-complete':if(info&&info.phase!=='lobby'&&s.guide===3){completeStage(0);setStage(1);}break;
     case 'stage-menu':lessonMenu=!lessonMenu;render();break;
     case 'stage':setStage(Number(v));break;
     case 'step-back':setStage(s.stage-1);break;
@@ -1776,9 +1832,16 @@ async function action(el){
     case 'exchange-tab':exchangeTab=Number(v)===2?2:0;render();window.scrollTo({top:0});break;
     case 'exchange-view':exchangeView=v==='feed'?'feed':'compose';render();break;
     case 'post-q':localForm.postQ=Number(v)===1?1:0;render();break;
+    case 'post-draft':{
+      const q=Number(localForm.postQ||0);
+      const saved=info?.me?.privatePosts?.[q]||info?.posts.find(p=>p.author===info.me.id&&p.q===q)?.text;
+      if(await studentAction('post-draft',{q,text:draft('post'+q,saved)})){
+        feedback='已保存到思考记录，仅自己可见。';render();
+      }break;
+    }
     case 'post':{
       const q=Number(localForm.postQ||0),old=info?.posts.find(x=>(x.author||x.id)===info?.me?.id&&x.q===q);
-      if(await studentAction('post',{q,text:draft('post'+q,old?.text)})){
+      if(await studentAction('post',{q,text:draft('post'+q,info?.me?.privatePosts?.[q]||old?.text)})){
         exchangeView='feed';feedback='观点已发布，可以查看班级的其他观点。';render();
       }break;
     }
@@ -1795,12 +1858,12 @@ async function action(el){
       }
       break;
     case 'reflection-like':await studentAction('reflection-like',{target:v});break;
-    case 'team-create':
-      if(await studentAction('team-create',{name:localForm.newTeam})){
-        localForm.newTeam='';feedback='小组已建立，可以邀请同学加入。';render();
+    case 'team-join':
+      if(await studentAction('team-join',{code:localForm.groupCode})){
+        localForm.groupCode='';feedback='已加入小组。';render();
       }
       break;
-    case 'team-join':await studentAction('team-join',{team:v});break;
+    case 'team-confirm':await studentAction('team-confirm',{ready:!info?.teams.find(team=>team.id===info?.me?.team)?.confirmed});break;
     case 'team-leave':await studentAction('team-leave');break;
     case 'team-chat':await sendTeamMessage(info);break;
     case 'teacher-tab':{
@@ -1810,7 +1873,7 @@ async function action(el){
     }
     case 'teacher-create':await teacherAction('create',{title:localForm.classTitle});break;
     case 'teacher-resume':await teacherAction('teacher-resume');break;
-    case 'teacher-open':await teacherAction('open',{botChoice:localForm.botChoice});break;
+    case 'teacher-open':await teacherAction('open',{botChoice:localForm.botChoice,bots:localForm.botMode==='on'});break;
     case 'teacher-settle':await teacherAction('settle');break;
     case 'teacher-select':
     case 'teacher-draw':{
@@ -1843,6 +1906,7 @@ document.addEventListener('input',e=>{
   lastInput=Date.now();
   if(last.draft){s.drafts[last.draft]=el.value;persist();}
   if(last.form&&last.form!=='password')localForm[last.form]=el.value;
+  if(last.form==='botMode')render();
   if(el.id==='reminders'){s.reminders=el.checked;if(!s.reminders)reminderText='';persist();}
 });
 document.addEventListener('toggle',e=>{
@@ -1861,7 +1925,7 @@ setInterval(()=>{
   if(!s.joined||!s.reminders||view!=='class'||s.growth<2||s.reminderCount>=2||s.reminded.includes(s.stage)
     ||![2,5].includes(s.stage)||s.completed[s.stage]||activelyEditing()||Date.now()-stageAt<90000||Date.now()-lastInput<30000)return;
   s.reminderCount++;s.reminded.push(s.stage);
-  reminderText=s.stage===2?'把改选前后的分数写下来。保存两题能给我攒金币。'
+  reminderText=s.stage===2?'悄悄写一句你自己的判断吧～再用改选前后的返现查一查，我陪你想！'
     :'写下一件能讲清楚的事，给我攒点口粮钱吧。';
   document.querySelectorAll('[data-pet-speech]').forEach(bubble=>{bubble.textContent=reminderText;});
   persist();
