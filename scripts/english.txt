@@ -1,0 +1,585 @@
+思伴|Thought Buddy
+课堂导学|Class introduction
+导学|Introduction
+加分策略回合|Bonus-point game
+独立思考|Individual thinking
+小组讨论|Group discussion
+课堂交流|Class sharing
+学习感悟|Reflection
+学习总结|Lesson recap
+纳什均衡是博弈论中的一个核心概念：在一个博弈中，如果每个参与者都选择了自己的策略，并且没有任何人能在其他人策略不变的情况下，通过单独改变自己的策略而获得更高收益，那么这个策略组合就是一个纳什均衡。|Nash equilibrium is a central concept in game theory. A set of strategies is a Nash equilibrium if each player has chosen a strategy and no player can improve their payoff by changing their strategy alone while everyone else keeps theirs unchanged.
+在一个局面里，每个参与者都选好了自己的策略；给定其他人的策略，每个人当前的策略都是对自己最有利的回应，换成别的不会更好，这个策略组合就叫纯策略纳什均衡。|When everyone has chosen a strategy, ask whether each choice is a best response to what the others chose. If switching would benefit no one, the strategy profile is a pure-strategy Nash equilibrium.
+别人都不变时，我“不换”得到的 ≥ 我“换一种做法”得到的。每个人都满足这一点，就达到均衡（一样多也算）。|If everyone else keeps their choice, my payoff from staying is at least as high as my payoff from switching. An equilibrium satisfies this condition for every player. Ties count.
+这是一个可以加平时分的互动小游戏，大家可以点击按钮选择为自己的小组加2分或者加6分，结算规则为：选“加 2 分”的小组，不管其他小组怎么选，都加 2 分；选“加 6 分”的小组，恰好只有 1 个小组选“加 6 分”时，这个小组加 6 分，其余四个小组各加 2 分。|This game awards bonus points toward your class participation grade. Vote for 2 or 6 points for your group. Groups that choose 2 always receive 2 points. If exactly one group chooses 6, it gets 6 points and the other four groups get 2.
+现在我们来玩一个加分游戏：你会选择怎么加分？|Let’s play a bonus-point game. How many points will you go for?
+固定其他小组的选择，看有没有一个小组能靠自己改选多得分。只要有一个小组能多得分，这个结果就不是纳什均衡。如果每个小组单独改选都无法多得分，这个结果就是纳什均衡。|Keep the other groups’ choices fixed and check whether one group can earn more by switching on its own. If any group can do so, the outcome fails the Nash equilibrium test. If no group can gain by switching alone, the outcome is a Nash equilibrium.
+五个小组分别选了 6、6、2、2、2。有两个小组选 6 分，所以这两个小组得 0 分，其他三个小组各得 2 分。|Five groups choose 6, 6, 2, 2 and 2. Both groups that choose 6 get 0 points. The other three groups get 2 points each.
+如果只有第一组改选 2 分，第一组实际会得几分？|If Group 1 alone switches to 2, how many points would it earn?
+改选之后，第二组是唯一选择加 6 分的小组，所以得 6 分。其余四组（包括第一组）各得 2 分。|After the switch, only Group 2 chooses 6, so it earns 6 points. The other four groups, including Group 1, earn 2 points each.
+第一组单独改选就能从 0 分变成 2 分，所以原来的结果不是纳什均衡。|Group 1 can improve from 0 to 2 points by switching alone, so the original outcome is not a Nash equilibrium.
+五个小组选了 6、6、2、2、2，原来的结果是纳什均衡吗？|Five groups choose 6, 6, 2, 2 and 2. Is this outcome a Nash equilibrium?
+其他小组不变。看第一组单独改选 2 分后实际得几分，用改选前后的得分解释你们的判断。|Keep the other choices fixed. Work out what Group 1 earns if it alone switches to 2. Compare its scores before and after the switch to explain your judgment.
+三个小组选加 6 分、两个小组选加 2 分，原来的结果是纳什均衡吗？|Three groups choose 6 points and two choose 2. Is the original outcome a Nash equilibrium?
+其他小组保持不变。先看：只有一个选加 6 分的小组改选加 2 分，大家能拿到加分吗？再看：有两个小组同时改选呢？比较改选前后每个小组各得几分，判断原来的结果是不是纳什均衡，并简要说明理由。分数规则保持一致。|Keep all other choices fixed. First, suppose one group that chose 6 switches to 2. Does everyone earn bonus points? Then consider what happens if two groups switch together. Using the same scoring rules, compare each group’s points before and after the changes and briefly explain whether the original outcome is a Nash equilibrium.
+五个小组都选了“加 2 分”，每个小组都能加 2 分。下面哪一项正确检验了现在的结果？|All five groups choose 2 and receive 2 points each. Which option correctly tests this outcome?
+每个小组都能加 2 分，没有小组吃亏，所以现在的结果就是均衡。|All groups earn 2 points, so no group loses out and the outcome is an equilibrium.
+任意一个小组单独改选“加 6 分”，它就是唯一选“加 6 分”的小组，能加 6 分，比 2 分多；有小组单独改选能多得分，所以现在的结果不是均衡。|Any group that switches to 6 on its own would be the only group choosing 6 and would earn 6 instead of 2. A group can gain by switching alone, so the outcome is not an equilibrium.
+任意一个小组单独改选“加 6 分”，就变成两个小组选“加 6 分”，都只能加 0 分，所以现在的结果是均衡。|If any group switches to 6 on its own, there will be two groups choosing 6 and both will get 0, so the outcome is an equilibrium.
+任意一组独自改选加 6 分后，只有这一组选择加 6 分。它的得分从 2 分升到 6 分。|A group that switches on its own becomes the only group choosing 6. Its score rises from 2 to 6.
+原得分是 0、0、2、2、2。第一组单独改选后，五组得分是 2、6、2、2、2。第一组多得 2 分，原结果不是纳什均衡。|The original scores are 0, 0, 2, 2 and 2. When Group 1 switches alone, the scores become 2, 6, 2, 2 and 2. Group 1 gains 2 points, so the original outcome is not a Nash equilibrium.
+三个组选加 6 分时，各得 0 分，另两组各得 2 分。只改一组时，改选组得 2 分，剩余两组仍为 0 分。两组一起改选后，唯一选加 6 分的小组得 6 分，其余四组各得 2 分。一个小组单独改选就能多得 2 分，所以原结果不是纳什均衡。|Initially the three groups that chose 6 earn 0 and the other two earn 2 each. If one group switches, it gets 2 and the two remaining groups that chose 6 still get 0. If two groups switch, the only group left choosing 6 earns 6 and the other four earn 2 each. One group can gain 2 points by switching alone, so the original outcome is not a Nash equilibrium.
+恰有一组选加 6 分的结果是纳什均衡。该组改选会从 6 分降到 2 分，任何其他组改选都会从 2 分降到 0 分。|Exactly one group choosing 6 is a Nash equilibrium. That group would fall from 6 to 2 by switching. Any other group would fall from 2 to 0 by switching.
+认识左栏的三个功能|Explore the three tools in the sidebar
+认识底栏的三个功能|Explore the three tools in the bottom bar
+什么是纳什均衡？|What is a Nash equilibrium?
+今天怎样学？|Today’s lesson
+课堂|Lesson
+学概念、玩一局、写判断。|Learn the concept, play a round, and explain your reasoning.
+宠物小屋|Pet house
+买吃的、给宠物换装。|Feed and dress your pet.
+思考记录|My notes
+回看初答、共答和收获。|Review your answers, group work, and reflections.
+继续导学|Continue
+进入加分游戏|Start the bonus-point game
+上一页|Previous page
+上一阶段|Previous stage
+等老师开放下一阶段|Waiting for your teacher to unlock the next stage
+进入个人思考|Continue to individual thinking
+进入小组讨论|Continue to group discussion
+进入课堂交流|Continue to class sharing
+进入学习感悟|Continue to reflection
+查看学习总结|View lesson recap
+加分规则|Scoring rules
+加 2 分|Take 2 points
+固定 2 分|Always earn 2 points
+加 6 分|Go for 6 points
+每人一票，队内多数决定策略，平票选加 2 分。|Each person gets one vote. Your group follows the majority. Ties go to 2 points.
+只有 1 个小组选，得 6 分；2 个或以上小组选，得 0 分。|One group choosing 6 earns 6 points. If two or more groups choose it, they each earn 0.
+6 分 · 只有 1 个小组选|6 points if exactly one group chooses it
+0 分 · 2 个或以上小组选|0 points if two or more groups choose it
+2 分 · 怎么选都稳拿|2 points guaranteed
+生效 · 只有 1 个小组选加 6 分|Success: only one group chose 6
+固定加 2 分|2 points guaranteed
+未生效 · 至少 2 个小组选加 6 分|No bonus: at least two groups chose 6
+加分结算|Bonus-point results
+小组|Group
+选择|Choice
+加分|Points
+未投票|No vote
+选加 6 分：|Groups choosing 6:
+组 · 加分合计| · Total points
+分|points
+试一次|Try it
+五组的选择|Choices across the five groups
+第一组的实际得分|Group 1’s score
+五组的实际得分|Scores across the five groups
+改选前|Before switching
+改选后|After switching
+怎么判断一个结果是不是纳什均衡？|How can you test for a Nash equilibrium?
+开始独立思考|Start individual thinking
+查看改选结果|See what changes
+小组加分游戏|Group bonus-point game
+策略回合结束后可看本班结果。|Class results will appear after the round.
+正在连接班级|Connecting to your class
+重试同步|Retry sync
+课堂伙伴|Classroom companion
+先加入一个小组|Join a group first
+去我的小组|Go to my group
+暂无本队结果|No result for your group yet
+请回到「我的小组」确认入组状态。|Check your membership under My group.
+补学完成|Catch-up complete
+本队已结算|Your group’s result is in
+获得 1 点孵化经验。|You earned 1 hatching XP.
+点孵化经验|hatching XP
+投票已结束|Voting has closed
+补答一题，即可孵化并继续。|Answer one catch-up question to hatch your pet and continue.
+只有本组选加 6 分，实际能加几分？|If your group alone chooses 6, how many points does it earn?
+提交补学|Submit catch-up answer
+查看结果，迎接宠物|View results and hatch my pet
+等老师开放投票|Waiting for your teacher to open voting
+已投|Voted for
+人已投。结算前可改选。|students voted. You can change your vote before scoring.
+知识点|Concept
+游戏规则|Game rules
+本局结果|Round results
+参考与本局结果|Reference and round results
+参考卡页签|Reference tabs
+题目|Questions
+思考提示|Thinking prompt
+我的回答|My answer
+小组共同答案|Our group answer
+带上你的卡|Start with your own answer
+作答提示与 AI 引导|Answering tips and AI guidance
+问 AI|Ask AI
+比较收益|Compare payoffs
+检验稳定|Test stability
+提示类型|Type of hint
+我想弄清的步骤（可填写）|What I want to clarify (optional)
+复制带上下文的 AI 引导词|Copy AI prompt with context
+阅读题目并回答|Read and answer the questions
+保存小组|Save group
+保存|Save
+供组内互评和教师查看|Visible to your group and teacher
+先保存两题初答|Save both initial answers first
+等待组员提交初答|Waiting for your groupmates’ answers
+可以先分工。|You can choose roles while you wait.
+我的初答|My initial answer
+理解题|Understanding check
+思辨题|Critical thinking
+我的答案|My answers
+组员答案|Groupmate’s answers
+依据清楚吗？|How clear is the reasoning?
+先选一个等级|Choose a rating
+1 · 有判断，缺少依据|1 · States a conclusion without evidence
+2 · 有理由，可以再核对分数|2 · Explains why, with points to check
+3 · 判断与分数依据都清楚|3 · Clear conclusion supported by the scores
+给自己的答案写一条改进建议|Write one way to improve your answer
+给队友一条具体建议|Give your groupmate one concrete suggestion
+保存自检|Save self-check
+更新这条互评|Update review
+提交互评|Submit peer review
+我收到的建议（|Feedback I received (
+等待班级同步|Waiting for class sync
+本组需要|This group needs:
+取消角色|Release role
+人已选角色。|people have chosen roles.
+等待小组同步|Waiting for group sync
+等待记录员提交|Waiting for the recorder to submit
+记录员|Recorder
+保存前，先完成自检。|Complete your self-check before saving.
+保存前，先完成一次互评。|Complete a peer review before saving.
+保存前，请全组完成分工。|Everyone needs a role before you save.
+两题齐后全组可见|Visible to the group once both answers are saved
+自检初答|Check my answer
+互评初答|Review answers
+选择角色|Choose roles
+小组共答|Group answers
+一起检查两道题|Check both questions together
+讨论步骤|Discussion steps
+去选择角色|Choose roles
+去小组共答|Open group answers
+主持人|Facilitator
+自由讨论者|Contributor
+质疑者|Skeptic
+计时者|Timekeeper
+邀请每个人说一条理由|Invite everyone to share one reason.
+汇总、检验并提交两题共答|Summarize, check, and submit both group answers.
+用数据或例子补充一个观点|Add a point supported by data or an example.
+检查有没有遗漏反例|Look for overlooked counterexamples.
+提醒讨论用时和提交节点|Keep track of discussion time and submission deadlines.
+还没有公开的|Nothing shared yet:
+已点赞|Liked
+点赞|Like
+分享你的判断|Share your reasoning
+请先完成小组讨论|Finish your group discussion first
+互评、选角色，等记录员提交共答。|Review an answer, choose a role, and wait for the recorder to submit.
+交流顺序|Sharing steps
+1  分享与发言|1  Share and speak
+2  应用检验|2  Apply the concept
+应用检验|Application check
+任选一项|Choose one option
+判断正确|Correct
+单独改选加 6 分的组会从 2 分升到 6 分。|A group that switches to 6 on its own goes from 2 points to 6.
+查看解析|See explanation
+答错可以重试|Try again
+固定其他四组，再比较单独改选前后的得分。|Keep the other four choices fixed and compare the score before and after switching.
+轮到你发言|It’s your turn to speak
+说出判断和一条依据。已得 2 金币。|Give your conclusion and one reason. You earned 2 coins.
+口头分享|Speak to the class
+已举手 · 等老师点名|Hand raised · Waiting to be called on
+被点名 +2 金币|Earn 2 coins when called on
+取消举手|Lower my hand
+举手发言|Raise my hand
+观点对应的问题|Question for your response
+写下判断和一条依据|Write your conclusion and one reason
+更新班级观点|Update class post
+发布到班级|Post to the class
+保存到思考记录|Save to my notes
+书面交流|Written discussion
+写观点|Write a post
+看看大家的观点（|Class posts (
+观点|post
+去做应用检验|Go to the application check
+你有什么收获？|What did you learn?
+感悟|reflection
+我的感悟|My reflection
+看看大家的收获（|Class reflections (
+写一句收获或疑问|Write one takeaway or question
+如：我原来以为……，现在能解释……|For example: I used to think… Now I can explain…
+更新私人记录|Update private note
+仅自己保存|Save privately
+更新班级感悟|Update shared reflection
+已发布一条班级感悟。|You shared a reflection with the class.
+收获|Takeaway
+私人观点 · 理解题|Private note · Understanding check
+私人观点 · 思辨题|Private note · Critical thinking
+个人理解题|My understanding check
+个人思辨题|My critical thinking answer
+收到的互评|Peer feedback
+小组理解题|Group understanding check
+小组思辨题|Group critical thinking answer
+课堂表达|Class contribution
+提交初答后，这里会留下你的思考。|Your work will appear here after your first submission.
+往期课堂记录|Past lessons
+下载思考卡|Download my notes
+复制|Copy
+打印 / 存为 PDF|Print / Save as PDF
+思伴课堂成长卡|Thought Buddy lesson record
+完成本课|Finish the lesson
+宠物来信|A note from your pet
+今天学到了什么？和我分享一下吧！|What did you learn today? I’d love to hear it!
+本课获得|Earned this lesson:
+点经验 ·|XP ·
+查看思考记录|View my notes
+去宠物小屋|Visit the pet house
+教师端|Teacher
+返回学生端|Student view
+你来啦|Welcome
+让我们一起开始学习吧|Let’s learn together
+领养你的伙伴|Adopt a companion
+老师发的 8 位课程码|8-character class code from your teacher
+输入课程码|Enter class code
+课堂昵称|Class nickname
+如：小林|e.g. Alex
+宠物名字（可选）|Pet name (optional)
+如：布丁|e.g. Pudding
+随机选蛋|Pick a random egg
+领蛋并加入班级|Adopt an egg and join the class
+火纹蛋|Ember Egg
+棉云蛋|Cloud Egg
+爪印蛋|Pawprint Egg
+猫纹蛋|Tabby Egg
+小火龙|Little Dragon
+小羊|Little Lamb
+小狗|Puppy
+小猫|Kitten
+宠物口粮|Pet food
+恢复 2 点饱食度|Restores 2 hunger points
+看宠物 ·|My pet ·
+我的伙伴|My companion
+小伙伴|Companion
+饱食度|Fullness
+本课经验|Lesson XP
+爱心|Care
+待孵化|Waiting to hatch
+破壳中|Hatching
+肚子饿了|Hungry
+活力满满|Full of energy
+成长形态|Grown form
+已孵化|Hatched
+补充营养 · 2 币|Feed egg · 2 coins
+买食物并喂 · 2 币|Buy food and feed · 2 coins
+回课堂|Back to class
+去小屋|Visit pet house
+成长详情|Growth details
+金币|coins
+币|coins
+食物|Food
+皮肤|Skins
+配饰|Accessories
+宠物状态|Pet status
+金币记录|Coin history
+暂无金币记录。|No coin transactions yet.
+孵化后可使用皮肤与配饰。|Skins and accessories unlock after hatching.
+购买 ·|Buy ·
+· 背包|· In bag:
+份|items
+喂食|Feed
+取下|Remove
+装备中|Equipped
+装备|Equip
+我的小组|My group
+未分组|Unassigned
+课堂进度|Class progress
+课堂阶段|Lesson stages
+未分队|Unassigned
+· 课程码|· Class code
+等待课程同步|Waiting for class sync
+正在连接课程|Connecting to class
+刷新组队情况|Refresh groups
+等待老师开始|Waiting for your teacher to start
+先加入小组|Join a group first
+还有|Still waiting:
+人未分组。|students need to join a group.
+组待确认到齐。|groups need to confirm attendance.
+已全部到齐，等老师开放投票。|Everyone is ready. Waiting for the teacher to start.
+进入课堂导学|Start the introduction
+返回课堂|Return to the lesson
+本组已确认到齐|Group attendance confirmed
+本组待确认|Group attendance pending
+（我）| (me)
+已到场|Present
+待分工|Roles pending
+· 已交初答|· Answers submitted
+· 已投票|· Voted
+· 小组码|· Group code
+取消到齐确认|Undo confirmation
+确认本组到齐|Confirm everyone is here
+离开本组|Leave this group
+换组|Switch groups
+加入小组|Join a group
+4 位数字小组码|4-digit group code
+如：0826|e.g. 0826
+与你的组员输入同一个小组码。发起人看到全组到齐后，点击确认。|Use the same code as your groupmates. The group creator confirms when everyone has arrived.
+加入新小组|Join a different group
+组内留言|Group messages
+最近留言|Recent messages
+还没有留言。|No messages yet.
+写给队友|Write to your group
+发送给小组|Send to group
+仅同组可见|Visible only to your group
+教学安排|Lesson plan
+教学参考与讲解要点|Teaching notes and answer key
+理解题参考|Understanding check · Answer key
+思辨题参考|Critical thinking · Answer key
+教师口令|Teacher passphrase
+输入本场主持口令|Enter the host passphrase
+局域网看启动终端，公网向课堂管理员领取。|For a LAN session, check the startup terminal. For an online class, ask the administrator.
+验证并进入教师端|Sign in as teacher
+正在连接班级服务|Connecting to the classroom service
+联机教师端暂不可用|Teacher view is temporarily unavailable
+教师登录|Teacher sign-in
+口令和课程码在哪里？|Where do I find the passphrase and class code?
+局域网看启动终端。公网由管理员提供。|Check the startup terminal on LAN. Ask the administrator for an online class.
+学生课程码|Student class code
+教师开课后生成，学生用它加入课堂。|Generated when you create a class. Students use it to join.
+开设一节课|Create a class
+课程名称|Class title
+如：设计思维周四班|e.g. Thursday Design Thinking
+创建课程并生成课程码|Create class and generate code
+打开已有课程|Reopen an existing class
+原课程码|Existing class code
+输入 8 位课程码|Enter the 8-character class code
+打开该课程|Open class
+人已入课|students joined
+位机器人陪练|practice bots
+复制学生入课链接|Copy student invite link
+复制课程码|Copy class code
+刷新名单|Refresh roster
+待分组|Not yet grouped:
+查看课程名单（|View class roster (
+· 已确认|· Confirmed
+· 待确认|· Pending
+等待学生入课。|Waiting for students to join.
+等待学生入课|Waiting for students to join
+只有 1 位学生，开票时自动加入机器人陪练。|Practice bots will join automatically when only one student is enrolled.
+机器人陪练|Practice bot
+关闭|Off
+开启 · 小组不足 3 人时补员|On · Fill groups with fewer than 3 members
+人未分组 ·|students unassigned ·
+组待确认|groups pending confirmation
+陪练小队的选法|Practice group’s choice
+陪练小队|Practice group
+开始导学|Start the introduction
+导学已开放|Introduction is open
+同学可自行阅读三页导学。|Students can read the three introduction pages at their own pace.
+人已投票|students voted
+真人投齐后自动结算。|Scores appear once all students have voted.
+结束投票并自动结算|Close voting and calculate scores
+随机抽选一位|Call on someone at random
+当前没有同学举手。|No hands raised.
+已点名：|Called on:
+当前开放：|Current stage:
+开放下一阶段 ·|Unlock next stage ·
+全部阶段已开放。|All stages are open.
+策略回合|Game round
+完成分组|Joined a group
+完成投票|Voted
+提交两题初答|Submitted both answers
+完成互评|Completed peer review
+发布书面观点|Published a post
+已被点名|Called on
+通过应用检验|Passed application check
+保存学习感悟|Saved reflection
+课堂参与数据|Class participation
+开课后查看到课与学习进度。|Start a class to see attendance and progress.
+到课|Present
+交齐初答|Both answers submitted
+更多真人参与数据|More participation data
+当前举手|Hands raised:
+· 应用检验已作答|· Attempted application check:
+分组和成员进度|Groups and member progress
+已交初答|Answers submitted
+已互评|Reviewed a peer
+已通过检验|Passed the check
+已投票|Voted
+待投票|Vote pending
+已交两题|Both answers submitted
+初答未完成|Initial answers pending
+待互评|Peer review pending
+已发观点|Posted
+未发观点|No post
+已点名|Called on
+正在举手|Hand raised
+未举手|Hand down
+已记感悟|Reflection saved
+待记感悟|Reflection pending
+查看两道初答|View both initial answers
+等学生建立第一个小组。|Waiting for the first group.
+此前保存的观察|Saved observations
+旧课堂|Previous class
+教师控制台|Teacher dashboard
+教案|Lesson plan
+控场|Class controls
+参与数据|Participation
+教师工具|Teacher tools
+暂停|Pause
+计时|Start timer
+归零|Reset timer
+退出教师登录|Sign out
+课堂设置|Class settings
+宠物温和提醒|Gentle pet reminders
+投票与发言在班内同步，宠物和背包保存在此浏览器。|Votes and posts sync across the class. Your pet and inventory stay in this browser.
+开始另一场课堂|Join another class
+开始另一场课堂？|Join another class?
+新场次从导学开始。当前课会保留在思考记录，宠物、装扮、背包与余额会带到新一场。|The next class starts with the introduction. This lesson stays in My notes, and your pet, outfit, inventory, and coins carry over.
+开始新场次|Join a new class
+功能导览和概念|Getting started and key concept
+判断演示与独立思考|Worked example and individual thinking
+小组互评与讨论|Peer review and discussion
+收获和总结|Reflection and recap
+约 3 分钟|About 3 min
+约 5 分钟|About 5 min
+约 4 分钟|About 4 min
+约 2 分钟|About 2 min
+说明几个入口，再用最佳回应讲清纳什均衡。|Show students how to navigate and explain Nash equilibrium using best responses.
+请学生各自投票，系统多数汇总、自动结算。|Have students vote. The system determines each group’s majority choice and calculates scores.
+每人保留两题的判断与理由，卡住时可看参考卡。|Students write a conclusion and reason for each question. They can consult the reference if needed.
+先评一位组员，再分角色。记录员提交全组共答。|Review a groupmate’s work, then assign roles. The recorder submits the group answers.
+发布两题相关见解，邀请举手同学分享并做应用检验。|Post ideas about the questions, invite students to speak, and run the application check.
+每人记录一个收获，回看初答、小组答案和宠物成长。|Have each student record a takeaway and revisit their answers, group work, and pet progress.
+在一个策略组合中，给定其他参与者的策略，每位参与者采取的都是自己的最佳回应。存在这种相互最佳回应时，该组合构成纯策略纳什均衡。|A strategy profile is a pure-strategy Nash equilibrium when every player’s strategy is a best response to the other players’ strategies.
+原收益至少等于任一单方改选后的收益|The current payoff is at least as high as the payoff after any unilateral change
+s₋ᵢ* 表示其他参与者的策略，sᵢ 是本方能改选的任一策略。收益一样也满足条件。|s₋ᵢ* denotes the other players’ strategies, and sᵢ is any alternative strategy for this player. Equal payoffs also satisfy the condition.
+阅读|Read
+MIT 博弈论讲义|MIT game theory notes
+好耶！只有我们组选了加 6 分，6 分到手啦！|Yay! We were the only group to pick 6, and we got all 6 points!
+嘿嘿，稳拿 2 分！换个选法又会怎样呀？|Two points in the bag! What would happen if we switched?
+唔，这轮有不止一组想加 6 分。换个选法会怎样呀？|Oops, several groups went for 6. What if we had picked something else?
+咚咚，我在蛋壳里！等你投完票就来见你～|Tap tap! I’m in my egg. See you after you vote!
+蛋壳松动啦！出结果我就钻出来～|My shell is cracking! I’ll pop out when the scores are ready.
+咕噜咕噜，肚子空空，想吃点东西啦～认真写下你的想法，给我攒点口粮钱吧！|Rumble, rumble. I could use a snack! Write down your thinking to earn some food coins.
+你每认真想一步，我就长大一点。看，我又长高啦～|Every time you think a little harder, I grow a little bigger. Look at me now!
+我陪你安静想一会儿～先写自己的判断，再用得分给它找个理由吧！|I’ll think quietly with you. Start with your own judgment, then see if the scores back it up.
+嗝，吃饱啦！下一题也一起想吧～|Burp! I’m full. Let’s think through the next question together.
+钻出来啦！刚才你为什么这么选？悄悄告诉我吧～|I’m out! What made you choose that option? You can tell me.
+保存两题 +4 金币|Save both answers · +4 coins
+完成共答 +1 金币|Finish the group answers · +1 coin
+完成互评 +4 金币|Finish a peer review · +4 coins
+首次发帖 +1 金币|First post · +1 coin
+首次保存 +4 金币|First save · +4 coins
+，可买食物或装备。|. Spend them on food or pet gear.
+给你的作答提示|’s writing tip
+想一个办法，让五个小组都能拿到加分。|Can you find a way for all five groups to earn bonus points?
+给大家的判断补一条分数依据。|Use the scores to back up your group’s judgment.
+你们的分析能帮哪个小组改变选择？|Which group might change its choice based on your analysis?
+挑一处能帮队友补全理由的地方。|Find one place where your groupmate could strengthen their reasoning.
+用一个分数或例子支持你的判断。|Back up your judgment with a score or an example.
+改选前后各得几分？我陪你一起算。|How many points before and after the switch? Let’s work it out together.
+我竖起耳朵啦！说一件你今天想通的事吧～|I’m all ears! Tell me one thing you figured out today.
+来接一题小挑战！我在旁边给你加油～|Ready for a quick challenge? I’m cheering for you!
+悄悄写一句你自己的判断吧～再用改选前后的得分查一查，我陪你想！|Write down your own judgment, then compare the scores before and after switching. I’ll help you think it through!
+写下一件能讲清楚的事，给我攒点口粮钱吧。|Write down one thing you can explain to earn me some snack money.
+请等老师开放下一阶段。|Wait for your teacher to unlock the next stage.
+课堂状态已更新|Class updated
+课程已创建，课程码已生成|Class created and code generated
+已加入小组。|You joined the group.
+已保存到思考记录，仅自己可见。|Saved privately to My notes.
+观点已发布，可以查看班级的其他观点。|Post published. You can now browse other class posts.
+已发布班级感悟，并保存一份到思考记录。|Reflection shared and saved in My notes.
+已保存到你的私人思考记录。|Saved to your private notes.
+请填写课堂昵称。|Enter your class nickname.
+请填入老师发布的 8 位课程码，包含数字或 A–F。|Enter the 8-character class code from your teacher. Use digits and A–F.
+请输入 4 位数字小组码。|Enter a 4-digit group code.
+请由小组发起人确认成员到齐。|Ask the group creator to confirm attendance.
+还有学生未加入小组，请等所有学生完成分组。|Some students still need to join a group.
+还有小组未确认到齐，请等各组发起人确认。|Some group creators still need to confirm attendance.
+请先完成当轮加分结算。|Finish scoring this round first.
+课堂进度已更新，请刷新后再试。|The class stage has changed. Refresh and try again.
+正在连接课堂|Connecting to the class
+联机课堂暂不可用|Online classroom is temporarily unavailable
+重试联机|Reconnect
+加入班级请打开老师发的课堂网址。|Open the class website your teacher shared to join.
+请向老师索取最新版课堂网址。|Ask your teacher for the latest class link.
+正在等待主持人配置班级服务。|Waiting for the host to set up the classroom service.
+请向主持人确认班级服务正在运行，然后重试。|Check with the host that the classroom service is running, then try again.
+蜂蜜便当|Honey bento
+恢复 3 点饱食度|Restores 3 fullness points
+薄荷皮肤|Mint skin
+清凉薄荷色|Cool mint
+蜜桃皮肤|Peach skin
+暖暖蜜桃色|Warm peach
+暮紫皮肤|Lilac skin
+柔和丁香紫|Soft lilac
+小领结|Bow tie
+四叶草|Four-leaf clover
+初始赠送|Starter item
+星星发夹|Star hair clip
+小小的星光|A little starlight
+格纹围巾|Plaid scarf
+软软的保护色|Soft and cozy
+圆框眼镜|Round glasses
+认真探索时戴上|For curious explorers
+小小王冠|Tiny crown
+为勇敢的想法加冕|A crown for brave ideas
+主导航|Main navigation
+小屋|Pet house
+记录|Notes
+教师|Teacher
+点名|Call on
+发言|Speak
+未作答|Unanswered
+答对|Correct
+需复核|Try again
+完成个人初答|Initial answers completed
+完成个人自检|Self-check completed
+完成同伴互评|Peer review completed
+完成小组共答|Group answers completed
+发布班级观点|Class post published
+记录学习收获|Reflection saved
+教师选中发言|Called on by the teacher
+观点收到同伴点赞|A peer liked your post
+学习感悟收到点赞|A peer liked your reflection
+投出第一票，蛋壳开裂|First vote cast and the egg is cracking
+孵化啦！|hatched!
+请补上一句自己的解释，再保存。|Add your own explanation before saving.
+请写几个有意义的词或一句短话，例如「另一方案的收益更低」。|Write a meaningful phrase or sentence, such as “The other choice pays less.”
+请用自己的话说明判断或疑问。|Explain your reasoning or question in your own words.
+请分别写两题的理由，或说明各自的疑问。|Give each question its own explanation or question.
+请补一句你的依据。可以写你比较了什么、观察到了什么，或具体哪里还不确定。|Add one reason. Say what you compared, what you noticed, or where you’re unsure.
+请写一条能帮助同学修改的建议，例如「补上改选后的分数」。|Give one concrete suggestion, such as “Add the score after switching.”
+请写一个具体收获或疑问，例如「我现在会比较换策略前后的收益」。|Write a specific takeaway or question, such as “I can now compare payoffs before and after changing strategies.”
+先在草稿里写一个判断，或者说明你卡在比较哪两种选择。复制后，AI 会先帮你找一个可以自己验证的下一步。|Start with a draft judgment or say which two choices are hard to compare. The AI prompt asks for one next step you can check yourself.
+固定其他队的选择，列出本队改选前后两种情形，再数一遍选加 6 分的组数。|Keep the other choices fixed, write down the two outcomes, and count how many groups choose 6 in each.
+全班分数更高只说明大家合起来收益更高。要检验稳定，还要问一队能否在其他队不动时多得分。|A higher class total means the groups earn more together. To test stability, ask whether one group could gain by switching alone.
+我认为……。本队留下得……，改选得……。|I think… Our group gets… if it stays and… if it switches.
+……的总分更高。我建议……，这样各队就能……。|The total is higher when… I suggest… so the groups can…
+如：我不确定这时有几个小组选加 6 分|e.g. I’m unsure how many groups choose 6 after the switch
+如：可以补上改选后的分数|e.g. Add the score after switching
+已保存。现在可以继续写|saved. You can now answer:
+两题已保存，可以进入小组讨论。|Both answers saved. Continue when group discussion opens.
+两题已保存，本组成员现在可以查看共答。|Both answers saved. Your group can now see them.
+关闭窗口|Close
+组|group
+人|people
+选|Select
+等|and others
+我的|My
+购买食物并喂养|Bought food and fed pet
+领养了一颗宠物蛋|Adopted a pet egg
+题面以五组为例，本局按实际小组数结算。|The example uses five groups. Your round is scored using the actual groups in your class.
+互评示例|Peer review examples
+示例·小岚|Example · Lan
+示例·阿沐|Example · Mu
+两个组选加 6 分，各得 0 分。其他小组不变，第一组改选加 2 分，得分从 0 变成 2。因此，原来的结果不是纳什均衡。|Two groups go for 6, so each gets 0. If everyone else stays put and Group 1 switches to 2, it goes from 0 to 2. That makes the original outcome fail the Nash equilibrium test.
+原来有两个组选加 6 分。第一组改选后拿到 2 分，也让第二组成为唯一选加 6 分的小组，拿到 6 分。|Two groups initially choose 6. After Group 1 switches, it earns 2 and Group 2 becomes the only group choosing 6, so it earns 6.
+请先提交两道个人初答。|Submit both individual answers first.
+请选择已提交初答的其他组员。|Select a groupmate who has submitted both answers.
+请先完成互评、选角色并阅读小组共答。|Complete your peer review, choose a role, and read the group answers first.
+请先答对应用检验，再记录学习感悟。|Answer the application check correctly before saving your reflection.
+请先写下想保存的观点。|Write something before saving your post.
+课堂已更新|Class updated
+请先连接班级服务。|Connect to the classroom service first.
+同步失败，请重试。|Sync failed. Please try again.
+当前链接没有可用的班级服务，请确认部署版本。|This link could not reach the classroom service. Check the deployment version.
+请通过老师发的课堂网址打开。|Open the classroom link shared by your teacher.

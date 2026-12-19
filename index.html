@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7f8f3">
-<title>思伴 · 课堂宠物 v7.2</title>
+<title>思伴 · 课堂宠物 v8.0</title>
 <style>
 :root{--bg:#f7f8f3;--panel:#fff;--ink:#222c25;--muted:#626e64;--line:#e6e9e0;--green:#367451;--green2:#e3f0df;--dark:#24573c;--yellow:#b77c25;--cream:#f6eedb;--radius:24px;--shadow:0 10px 36px #263e2810}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.6}button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;touch-action:manipulation}button:disabled{cursor:not-allowed;opacity:.48}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #91bd95;outline-offset:3px}a{color:var(--green)}h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,4vw,44px);line-height:1.18;letter-spacing:-1.3px;font-weight:700}h2{font-size:clamp(22px,2.4vw,29px);line-height:1.35;letter-spacing:-.7px}h3{font-size:16px;line-height:1.45}p{color:var(--muted)}.small{font-size:13px;color:var(--muted)}.tiny{font-size:12px;color:var(--muted)}.strong{font-weight:700;color:var(--ink)}.pixel{image-rendering:pixelated;image-rendering:crisp-edges}.icon{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;font-size:19px;font-weight:600;font-family:Arial,sans-serif}.wrap{max-width:1440px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;padding:20px 36px;border-bottom:1px solid var(--line);background:#f7f8f3ee;position:sticky;top:0;z-index:10;backdrop-filter:blur(16px)}.brand{display:flex;gap:10px;align-items:center;font-size:21px;font-weight:800;letter-spacing:-.8px}.logo{width:34px;height:34px;background:#e2eedc;border-radius:10px;display:grid;place-items:center}.logo canvas{height:28px;width:28px}.top-actions{display:flex;align-items:center;gap:10px}.tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);padding:5px 10px;background:#eef1e9;border-radius:999px}.coin-display{display:flex;gap:6px;align-items:center;background:#f8eed9;color:#805319;border-radius:100px;padding:8px 12px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.coin{width:19px;height:19px;display:inline-block;vertical-align:middle}.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:13px;padding:12px 18px;min-height:46px;font-weight:680;line-height:1.4;background:#e9eee5;color:var(--ink);transition:background .15s,transform .15s}.btn:hover:not(:disabled){transform:translateY(-1px);background:#dfe7db}.primary{background:var(--green);color:white}.primary:hover:not(:disabled){background:var(--dark)}.ghost{background:transparent;color:var(--green)}.ghost:hover:not(:disabled){background:var(--green2)}.outline{background:white;border:1px solid var(--line);color:var(--ink)}.textbtn{background:none;color:var(--green);font-weight:650;padding:6px 0;min-height:34px}.danger{color:#a74638;background:#fff3ef}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.between{display:flex;justify-content:space-between;align-items:center;gap:14px}.stack{display:flex;flex-direction:column;gap:16px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:28px}.soft{background:#f5f7f0;border:1px solid #e9ede2;border-radius:16px;padding:16px}.info{background:#f3f6ed;border-left:3px solid #99b58d;padding:12px 14px;border-radius:9px;color:#435944;font-size:13px}.label{font-size:13px;font-weight:650;display:block;margin-bottom:7px}.field{width:100%;border:1px solid #dfe4dc;border-radius:13px;background:#fafbf8;padding:12px 14px;color:var(--ink);min-height:48px;outline:none}.field:focus{background:white;border-color:#8ab799}.field[readonly]{color:#667467;background:#f0f2ec}textarea.field{min-height:120px;resize:vertical;line-height:1.75}select.field{padding-right:32px}.inputrow{display:grid;grid-template-columns:1fr 1fr;gap:12px}.sep{height:1px;background:var(--line);margin:3px 0}.notice{color:#8a5b1e;background:#fff5df;border-radius:10px;padding:11px 13px;font-size:13px}.success{background:#e7f2e3;color:#376949;border-radius:12px;font-size:13px;padding:12px 14px;font-weight:600}.faint{color:var(--muted);font-size:13px}.badge{background:#e5efdf;border-radius:7px;padding:3px 8px;color:#356345;font-size:12px;font-weight:650}.error{color:#a13b2c;font-size:13px;min-height:0}.mutedborder{border:1px dashed #dce3d7;border-radius:14px;padding:13px}.text-read{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink);margin-top:4px}.subhead{font-size:13px;color:var(--muted);font-weight:650;letter-spacing:.1px}.layout{display:grid;grid-template-columns:198px 1fr;min-height:calc(100vh - 80px)}.side{display:flex;flex-direction:column;justify-content:space-between;border-right:1px solid var(--line);padding:26px 16px;position:sticky;top:77px;max-height:calc(100vh - 77px)}.side-inner{display:grid;gap:6px}.nav{display:flex;align-items:center;gap:11px;padding:12px 14px;background:transparent;text-align:left;border-radius:13px;color:#617061;font-weight:640;white-space:nowrap}.nav:hover{background:#edf1e8}.nav.active{background:#e3eddc;color:#326344}.nav.active .icon{color:#326344}.side-footer{display:flex;flex-direction:column;gap:8px;padding:9px 10px}.main{padding:32px 38px 45px;min-width:0}.welcome{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:22px}.welcome h1{font-size:30px;letter-spacing:-.9px}.welcome p{font-size:14px;margin-top:6px}.stagebar{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:thin;padding-bottom:8px;margin-bottom:14px}.stagepill{flex:1;min-width:fit-content;text-align:center;background:#edf0e9;color:#738071;padding:9px 12px;border-radius:11px;font-size:12px;white-space:nowrap;font-weight:650}.stagepill.current{color:white;background:var(--green)}.stagepill.done:not(.current){background:#e1efdc;color:#376346}.content-grid{display:grid;grid-template-columns:minmax(280px,.82fr) minmax(380px,1.25fr);gap:20px;align-items:start}.petpanel{padding:0;overflow:hidden;position:sticky;top:104px}.petstage{position:relative;height:280px;isolation:isolate;overflow:hidden;border-radius:23px 23px 0 0;background:#dfebd3;display:flex;justify-content:center;align-items:center}.landscape{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;z-index:-1}.petart{width:200px;height:200px;max-width:73%;max-height:84%;filter:drop-shadow(0 5px 0 #51634018);animation:bob 4s ease-in-out infinite}.petart.hungry{animation:slowbob 5s ease-in-out infinite}.petart.react{animation:hop .65s ease-in-out 1}.pet-bubble{position:absolute;top:16px;left:50%;transform:translateX(-50%);max-width:85%;width:max-content;background:#fffef1e8;color:#436248;border:1px solid #ffffff;border-radius:12px;font-size:12px;padding:7px 11px;text-align:center;box-shadow:0 2px 10px #5f765214}.pet-bubble:after{content:"";position:absolute;width:7px;height:7px;background:#fffef1;left:50%;bottom:-4px;transform:rotate(45deg)}.petpanel .petfoot{padding:21px 22px;display:flex;flex-direction:column;gap:13px}.petname{font-size:23px;font-weight:750;letter-spacing:-.4px}.meterline{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);font-weight:650;margin-bottom:5px}.meter{height:8px;background:#e9eee6;border-radius:20px;overflow:hidden}.meter div{height:100%;background:#78aa72;border-radius:20px;transition:width .4s}.meter.growth div{background:#9d92ba}.meter.hunger div{background:#d7a360}.quickfeed{display:grid;grid-template-columns:1fr 1fr;gap:8px}.quickfeed .btn{font-size:13px;padding:10px 6px}.taskpanel{padding:28px;display:flex;flex-direction:column;gap:18px;min-height:510px}.taskhead{display:grid;gap:5px}.taskhead p{font-size:14px}.tasknum{font-size:12px;color:var(--green);font-weight:750}.task-bottom{display:flex;justify-content:space-between;gap:8px;align-items:center;padding-top:8px;border-top:1px solid var(--line);margin-top:auto}.task-bottom .btn{min-width:84px}.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}.choice{background:white;border:1px solid var(--line);border-radius:18px;text-align:left;padding:15px;min-height:118px;color:var(--ink);display:grid;gap:4px}.choice:hover,.choice.selected{background:#edf4e7;border:2px solid #8cb18a;padding:14px}.choice canvas{width:80px;height:48px}.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:13px}table{border-collapse:collapse;width:100%;font-size:13px;text-align:center}th{background:#f1f4ef;color:#526655;font-weight:650}th,td{padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}tr:last-child td,tr:last-child th{border-bottom:0}td:first-child,th:first-child{text-align:left}tr.target td{background:#e5f0dd;font-weight:700}.seg{display:flex;gap:7px;flex-wrap:wrap}.seg button{border:1px solid var(--line);background:white;padding:8px 12px;border-radius:10px;color:#536056;min-width:40px}.seg button.sel{background:var(--green2);border-color:#96b792;color:var(--dark);font-weight:700}.hint-box{border:1px solid #e5eadf;padding:14px;border-radius:13px;display:grid;gap:10px;background:#f8faf5}.hint-box button{justify-content:flex-start;text-align:left}.hint-detail{background:white;border-radius:10px;padding:12px;font-size:13px;color:#3c513e}.item-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px}.item{position:relative;border:1px solid var(--line);border-radius:17px;background:#fff;padding:15px;display:flex;flex-direction:column;gap:8px;min-width:0}.item canvas{width:100%;height:102px;max-width:130px;align-self:center;object-fit:contain;background:#f5f7f0;border-radius:11px}.item .btn{font-size:13px;padding:9px 9px;width:100%;min-height:41px}.item .tag{align-self:flex-start;font-size:11px}.item.owned{border-color:#a8c4a0}.shopline{display:flex;justify-content:space-between;align-items:center;gap:12px}.shopline h2{font-size:25px}.shopcat{margin-top:22px}.shopcat h3{margin-bottom:10px}.house-grid{display:grid;grid-template-columns:minmax(270px,.85fr) minmax(350px,1.25fr);gap:20px;align-items:start}.record-list{display:grid;gap:13px}.record{padding:18px;border:1px solid var(--line);border-radius:15px;background:#fcfdf9;display:grid;gap:5px}.record h3{font-size:14px;color:#48734d}.record p{color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}.hero-landing{min-height:calc(100vh - 75px);padding:52px 32px 50px;max-width:1200px;margin:auto;display:grid;grid-template-columns:.92fr 1.08fr;gap:30px;align-items:center}.hero-copy{padding:20px 8px}.hero-copy p{margin-top:17px;font-size:16px;max-width:430px;line-height:1.8}.hero-art{height:245px;border-radius:24px;position:relative;isolation:isolate;overflow:hidden;margin:26px 0 0;display:flex;align-items:center;justify-content:center;background:#dcebd5}.hero-art .petart{width:178px;height:178px}.hero-copy .eyebrow{font-size:13px;color:var(--green);font-weight:750;margin-bottom:11px}.onboard{padding:30px}.onboard .head{margin-bottom:18px}.pet-options{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pet-option{border:1px solid var(--line);border-radius:15px;background:#f6f8f1;color:var(--ink);padding:9px 5px;display:grid;gap:3px;justify-items:center;min-width:0}.pet-option canvas{width:94px;height:94px;max-width:100%}.pet-option.chosen{background:#e9f1df;outline:2px solid #91b58b;outline-offset:-2px}.pet-option:hover{background:#edf3e7}.pet-option .small{font-size:11px}.joinbtn{width:100%;font-size:16px;margin-top:2px}.footnote{margin-top:12px;font-size:12px;color:var(--muted);line-height:1.7}.teacher{max-width:1200px;margin:auto;padding:34px}.teacher-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}.teacher .panel{display:grid;gap:16px}.teachersel{display:grid;gap:7px}.group-row{display:grid;grid-template-columns:75px 1fr 1fr;gap:8px;align-items:center}.group-row button{min-height:42px;font-size:14px}.group-row button.sel{background:#dcebd6;color:var(--dark);border-color:#94b58d}.teacher-timeline{display:grid;gap:4px}.teacherstep{display:grid;grid-template-columns:72px 1fr;gap:10px;border-bottom:1px solid var(--line);padding:9px 3px;font-size:14px;align-items:start}.teacherstep.current{background:#ebf3e7;border-radius:9px;padding:9px}.teacherstep small{font-size:12px;color:var(--muted)}.results{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#f1f5ed;border-radius:15px;padding:17px}.stat span{display:block;color:var(--muted);font-size:13px}.stat b{display:block;font-size:33px;font-variant-numeric:tabular-nums;color:var(--green);line-height:1.2;margin-top:4px}.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;background:#22382b;color:#fff;padding:13px 20px;border-radius:14px;box-shadow:0 8px 28px #203a2530;z-index:100;font-size:14px;display:none;text-align:center}.toast.show{display:block;animation:appear .2s ease-out}.modal{position:fixed;inset:0;background:#14251c66;z-index:50;display:grid;place-items:center;padding:18px}.modal-inner{max-width:470px;width:100%;background:#fff;border-radius:24px;box-shadow:0 15px 65px #14251c33;padding:24px;display:grid;gap:16px}.modal-inner h2{font-size:23px}.switchline{display:flex;align-items:center;justify-content:space-between;gap:10px}.switchline input{width:20px;height:20px;accent-color:var(--green)}.mobile-nav{display:none}.no-scroll{overflow:hidden}.flash{animation:appear .25s ease-out}
@@ -310,35 +310,21 @@ const clone=x=>JSON.parse(JSON.stringify(x)); let storageError=false;
 function load(key,base){try{const raw=localStorage.getItem(key);return raw?{...clone(base),...JSON.parse(raw)}:clone(base)}catch(e){storageError=true;return clone(base)}}
 // BEGIN CLASSROOM CORE
 const Classroom = (() => {
-  const version = '7.2';
-  const choices = {joint:'拼单', solo:'单独下单'};
+  const version = '8.0';
+  const choices = {joint:'加 6 分', solo:'加 2 分'};
   const outcomes = {
-    win:{label:'胜 · 拼单成功', points:5, xp:3},
-    draw:{label:'平 · 单独下单', points:3, xp:2},
-    loss:{label:'负 · 拼单未成团', points:1, xp:1}
+    win:{label:'生效 · 只有 1 个小组选加 6 分', points:6, xp:3},
+    draw:{label:'固定加 2 分', points:2, xp:2},
+    loss:{label:'未生效 · 至少 2 个小组选加 6 分', points:0, xp:1}
   };
-  const questions = [
-    {name:'理解题', title:'五个小队都选“单独下单”，这是纳什均衡吗？',
-      help:'固定其他四队的选择。比较甲队继续单独下单与改选拼单的返现，用两个金额说明你的判断。'},
-    {name:'思辨题', title:'五个小队都选“拼单”，也是纳什均衡吗？怎样让大家都愿意拼单、拿到更多返现？',
-      help:'固定其他四队都选拼单，比较甲队改选前后的返现。再比较五队全拼单与全单独下单的返现合计，想一个能鼓励大家拼单的办法，保持返现规则不变。'}
-  ];
+  const questions = [{"name": "理解题", "title": "五个小组选了 6、6、2、2、2，原来的结果是纳什均衡吗？", "help": "其他小组不变。看第一组单独改选 2 分后实际得几分，用改选前后的得分解释你们的判断。"}, {"name": "思辨题", "title": "三个小组选加 6 分、两个小组选加 2 分，原来的结果是纳什均衡吗？", "help": "其他小组保持不变。先看：只有一个选加 6 分的小组改选加 2 分，大家能拿到加分吗？再看：有两个小组同时改选呢？比较改选前后每个小组各得几分，判断原来的结果是不是纳什均衡，并简要说明理由。分数规则保持一致。"}];
   const roleNames = {host:'主持人',scribe:'记录员',voice:'自由讨论者',challenge:'质疑者',time:'计时者'};
   const roleHints = {host:'邀请每个人说一条理由',scribe:'汇总、检验并提交两题共答',voice:'用数据或例子补充一个观点',challenge:'检查有没有遗漏反例',time:'提醒讨论用时和提交节点'};
-  const quiz = {
-    title:'甲、乙两个小队选“拼单”，丙、丁、戊三个小队选“单独下单”。哪一项正确检验了现在的结果？',
-    options:[
-      ['a','甲、乙各拿 5 元，丙、丁、戊单独下单固定拿 3 元，所以现在的结果就是均衡。'],
-      ['b','丙单独改成拼单，返现能从 3 元涨到 5 元，所以现在的结果不是均衡。'],
-      ['c','甲改成单独下单会让乙从 5 元降到 1 元，所以甲有动力改选。']
-    ],
-    correct:'b',
-    explain:'固定其他四队的选法。丙改成拼单后，共有三队拼单，自己的返现从 3 元升到 5 元。判断甲是否有动力改选时，同样要比较甲自己的返现。'
-  };
+  const quiz = {"title": "五个小组都选了“加 2 分”，每个小组都能加 2 分。下面哪一项正确检验了现在的结果？", "options": [["a", "每个小组都能加 2 分，没有小组吃亏，所以现在的结果就是均衡。"], ["b", "任意一个小组单独改选“加 6 分”，它就是唯一选“加 6 分”的小组，能加 6 分，比 2 分多；有小组单独改选能多得分，所以现在的结果不是均衡。"], ["c", "任意一个小组单独改选“加 6 分”，就变成两个小组选“加 6 分”，都只能加 0 分，所以现在的结果是均衡。"]], "correct": "b", "explain": "任意一组独自改选加 6 分后，只有这一组选择加 6 分。它的得分从 2 分升到 6 分。"};
   const steps = [
     ['功能导览和概念','约 3 分钟','说明几个入口，再用最佳回应讲清纳什均衡。'],
-    ['情景体验','约 3 分钟','请学生各自投票，系统多数汇总、自动结算。'],
-    ['个人思考','约 3 分钟','每人保留两题的判断与理由，卡住时可看参考卡。'],
+    ['加分策略回合','约 3 分钟','请学生各自投票，系统多数汇总、自动结算。'],
+    ['判断演示与独立思考','约 3 分钟','每人保留两题的判断与理由，卡住时可看参考卡。'],
     ['小组互评与讨论','约 5 分钟','先评一位组员，再分角色。记录员提交全组共答。'],
     ['课堂交流','约 4 分钟','发布两题相关见解，邀请举手同学分享并做应用检验。'],
     ['收获和总结','约 2 分钟','每人记录一个收获，回看初答、小组答案和宠物成长。']
@@ -353,7 +339,7 @@ const Classroom = (() => {
     const text=clean(value).normalize('NFKC');
     const compact=text.replace(/[\s\p{P}\p{S}]/gu,'');
     const letters=(compact.match(/\p{L}/gu)||[]).length;
-    if(!text||/^(?:知道了|不知道|没想法|随便填|没有想法|不会|测试|待补充|占位|随便|还没想好|不知道怎么回答|同意|不错|很好|是|否)$/u.test(compact)) {
+    if(!text||/^(?:idk|i don.t know|i don’t know|not sure|no idea|test|placeholder|yes|no)$/i.test(text)||/^(?:知道了|不知道|没想法|随便填|没有想法|不会|测试|待补充|占位|随便|还没想好|不知道怎么回答|同意|不错|很好|是|否)$/u.test(compact)) {
       return ({
         review:'请写一条能帮助同学修改的建议，例如「补上改选后的分数」。',
         reflection:'请写一个具体收获或疑问，例如「我现在会比较换策略前后的收益」。',
@@ -398,13 +384,13 @@ const Classroom = (() => {
     const teams=names.map(n=>clean(n,18));
     ensure(teams.length<=48&&teams.every(Boolean),'请填写有效的队伍名称，最多 48 队。');
     ensure(new Set(teams.map(n=>n.toLowerCase())).size===teams.length,'队伍名称不能重复。');
-    return {code,title:clean(title,30)||'五个小队点外卖',teacherHash,createdAt:now,
-      expiresAt:now+8*3600000, phase:'lobby',teams:teamsOf(teams),nextTeam:teams.length+1,members:{},result:null,group:{},groupParts:{},
+    return {code,title:clean(title,30)||'小组加分游戏',teacherHash,createdAt:now,
+      expiresAt:now+8*3600000, phase:'lobby',lessonStage:0,teams:teamsOf(teams),nextTeam:teams.length+1,members:{},result:null,group:{},groupParts:{},
       reviews:{},posts:{},likes:{},reflectionPosts:{},reflectionLikes:{},chat:{},selected:{},observations:{}};
   }
   function publicRoom(room,teacher=false,student=null) {
     const roster=Object.values(room.members);
-    return {code:room.code,title:room.title,phase:room.phase,enrolled:roster.filter(m=>!m.bot).length,
+    return {code:room.code,title:room.title,phase:room.phase,lessonStage:room.lessonStage??6,enrolled:roster.filter(m=>!m.bot).length,
       submitted:roster.filter(m=>!m.bot&&m.vote).length,teams:room.teams.map(team=>({
         id:team.id,name:team.name,confirmed:!!team.confirmed,count:roster.filter(m=>m.team===team.id).length,
         ...((teacher||student?.team===team.id)&&team.code?{code:team.code}:{})
@@ -509,8 +495,8 @@ const Classroom = (() => {
     }
   }
   const botPair=[
-    '我会分别算继续单独下单和改拼单的金额，再补上比较理由。',
-    '可以先请愿意拼单的队伍公开确认，也要比较各队和全班的返现。'
+    '有两组选加 6 分时，这两组得 0 分。第一组可以改拿 2 分。',
+    '三个组选加 6 分时，只改一组会剩两组选加 6 分。改两组后，五组都有加分。'
   ];
   function tally(room) {
     return room.teams.map(team=>{
@@ -523,7 +509,7 @@ const Classroom = (() => {
   }
   function pointsFor(choice,jointCount) {
     if(choice==='solo')return outcomes.draw.points;
-    if(choice==='joint')return jointCount>=2?outcomes.win.points:outcomes.loss.points;
+    if(choice==='joint')return jointCount===1?outcomes.win.points:outcomes.loss.points;
     return 0;
   }
   function settle(room) {
@@ -535,7 +521,7 @@ const Classroom = (() => {
     const jointCount=totals.filter(t=>t.choice==='joint').length;
     const teams=totals.map(t=>{
       const points=pointsFor(t.choice,jointCount);
-      const key=!t.choice?'absent':points===5?'win':points===3?'draw':'loss';
+      const key=!t.choice?'absent':points===6?'win':points===2?'draw':'loss';
       return {...t,points,key,xp:outcomes[key]?.xp||0};
     });
     room.result={jointCount,teams,total:teams.reduce((sum,t)=>sum+t.points,0)};
@@ -587,8 +573,9 @@ const Classroom = (() => {
       return;
     }
     if(action==='vote') {
+      ensure((room.lessonStage??6)>=1,'请等老师开放下一阶段。',409);
       ensure(room.phase==='voting'&&m.team,'请先加入小组，等老师开放投票。',409);
-      ensure(Object.hasOwn(choices,args.choice),'请选择一种下单方式。');
+      ensure(Object.hasOwn(choices,args.choice),'请选择一种加分方式。');
       m.vote=args.choice;
       const roster=Object.values(room.members);
       if(roster.every(x=>x.bot||x.vote))settle(room);
@@ -596,11 +583,13 @@ const Classroom = (() => {
     }
     if(action==='catchup') {
       ensure(room.phase==='settled'&&!m.vote,'补学仅供错过投票的同学使用。',409);
-      ensure(Number(args.points)===1,'请再看一遍规则。只有本队拼单，能返现几元？');
+      ensure(Number(args.points)===6,'请再看一遍规则。只有本组选加 6 分，实际能加几分？');
       m.catchup=true;
       return;
     }
     ensure(room.phase==='settled'&&(m.vote||m.catchup),'等本局结算，或完成补学后再继续。',409);
+    const requiredStage={answer:2,review:3,role:3,group:3,post:4,'post-draft':4,like:4,hand:4,quiz:4,reflection:5,'reflection-post':5,'reflection-like':5}[action];
+    ensure((room.lessonStage??6)>=requiredStage,'请等老师开放下一阶段。',409);
     if(action==='answer'){
       m.answerParts=updatePair(m.answerParts||m.answers,args);
       m.answers=m.answerParts.every(Boolean)?m.answerParts.slice():null;
@@ -711,7 +700,14 @@ const Classroom = (() => {
       room.phase='voting';
       return;
     }
-    if(action==='settle'){ensure(Object.values(room.members).some(m=>!m.bot&&m.vote),'等至少一位学生投票后再结算。',409);settle(room);return;}
+    if(action==='advance'){
+      const stage=room.lessonStage??6;
+      ensure(room.phase!=='lobby'&&Number.isInteger(args.stage)&&args.stage===stage+1&&args.stage<=6,'课堂进度已更新，请刷新后再试。',409);
+      ensure(args.stage<2||room.phase==='settled','请先完成当轮加分结算。',409);
+      room.lessonStage=args.stage;
+      return;
+    }
+    if(action==='settle'){ensure((room.lessonStage??6)>=1,'请先开放加分回合。',409);ensure(Object.values(room.members).some(m=>!m.bot&&m.vote),'等至少一位学生投票后再结算。',409);settle(room);return;}
     if(action==='select'){
       if(room.selected[args.target])return;
       const m=room.members[args.target];
@@ -731,7 +727,7 @@ const Classroom = (() => {
   function rewards(room,m) {
     const entries=[];
     const result=room.result?.teams.find(t=>t.id===m.team);
-    if(result&&m.vote)entries.push({id:'round',coins:result.points,xp:result.xp,label:'拼单结算'});
+    if(result&&m.vote)entries.push({id:'round',coins:result.points,xp:result.xp,label:'加分结算'});
     if(m.catchup)entries.push({id:'catchup',coins:0,xp:1,label:'补学已完成'});
     if(m.answers)entries.push({id:'answer',coins:4,xp:1,label:'完成个人初答'});
     if(ownReviews(room,m.id).length)entries.push({id:'review',coins:4,xp:1,label:teamMembers(room,m).length===1?'完成个人自检':'完成同伴互评'});
@@ -794,7 +790,7 @@ const Classroom = (() => {
 })();
 // END CLASSROOM CORE
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(s));localStorage.setItem(TKEY,JSON.stringify(t))}catch(e){storageError=true}}
-function notify(msg){const n=$('#toast');n.textContent=msg;n.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>n.classList.remove('show'),2800)}
+function notify(msg){const n=$('#toast');n.textContent=translate(msg);n.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>n.classList.remove('show'),2800)}
 function atTime(){return new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false})}
 function ledger(text,delta=0){s.ledger.push({text,delta,time:atTime()});s.ledger=s.ledger.slice(-24);s.lastAction=text}
 function pcanvas(id,cls='',extra=''){return '<canvas data-art="'+esc(id)+'" class="pixel '+cls+'" '+extra+' aria-hidden="true"></canvas>'}
@@ -808,12 +804,13 @@ function downloadRecord(){let b=new Blob(['\ufeff'+recordText()],{type:'text/pla
 async function copyText(txt){try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(txt)}else{let node=document.createElement('textarea');node.value=txt;node.style.position='fixed';node.style.opacity='0';document.body.append(node);node.select();if(!document.execCommand('copy'))throw Error();node.remove()}notify('已复制')}catch(e){$('#modal').innerHTML='<div class="modal" role="dialog" aria-modal="true"><div class="modal-inner"><h2>请手动复制</h2><textarea class="field" readonly>'+esc(txt)+'</textarea>'+btn('关闭','closemodal','outline')+'</div></div>';$('#modal textarea').select()}}
 function updateClock(){let n=$('#clock');if(n){let ms=t.pausedMs+(t.clockStart?Math.max(0,Date.now()-t.clockStart):0),sec=Math.floor(ms/1000);n.textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')}}
 // BEGIN CLASSROOM INTERFACE
+const english = {"思伴":"Thought Buddy","课堂导学":"Class introduction","导学":"Introduction","加分策略回合":"Bonus-point game","独立思考":"Individual thinking","小组讨论":"Group discussion","课堂交流":"Class sharing","学习感悟":"Reflection","学习总结":"Lesson recap","纳什均衡是博弈论中的一个核心概念：在一个博弈中，如果每个参与者都选择了自己的策略，并且没有任何人能在其他人策略不变的情况下，通过单独改变自己的策略而获得更高收益，那么这个策略组合就是一个纳什均衡。":"Nash equilibrium is a central concept in game theory. A set of strategies is a Nash equilibrium if each player has chosen a strategy and no player can improve their payoff by changing their strategy alone while everyone else keeps theirs unchanged.","在一个局面里，每个参与者都选好了自己的策略；给定其他人的策略，每个人当前的策略都是对自己最有利的回应，换成别的不会更好，这个策略组合就叫纯策略纳什均衡。":"When everyone has chosen a strategy, ask whether each choice is a best response to what the others chose. If switching would benefit no one, the strategy profile is a pure-strategy Nash equilibrium.","别人都不变时，我“不换”得到的 ≥ 我“换一种做法”得到的。每个人都满足这一点，就达到均衡（一样多也算）。":"If everyone else keeps their choice, my payoff from staying is at least as high as my payoff from switching. An equilibrium satisfies this condition for every player. Ties count.","这是一个可以加平时分的互动小游戏，大家可以点击按钮选择为自己的小组加2分或者加6分，结算规则为：选“加 2 分”的小组，不管其他小组怎么选，都加 2 分；选“加 6 分”的小组，恰好只有 1 个小组选“加 6 分”时，这个小组加 6 分，其余四个小组各加 2 分。":"This game awards bonus points toward your class participation grade. Vote for 2 or 6 points for your group. Groups that choose 2 always receive 2 points. If exactly one group chooses 6, it gets 6 points and the other four groups get 2.","现在我们来玩一个加分游戏：你会选择怎么加分？":"Let’s play a bonus-point game. How many points will you go for?","固定其他小组的选择，看有没有一个小组能靠自己改选多得分。只要有一个小组能多得分，这个结果就不是纳什均衡。如果每个小组单独改选都无法多得分，这个结果就是纳什均衡。":"Keep the other groups’ choices fixed and check whether one group can earn more by switching on its own. If any group can do so, the outcome fails the Nash equilibrium test. If no group can gain by switching alone, the outcome is a Nash equilibrium.","五个小组分别选了 6、6、2、2、2。有两个小组选 6 分，所以这两个小组得 0 分，其他三个小组各得 2 分。":"Five groups choose 6, 6, 2, 2 and 2. Both groups that choose 6 get 0 points. The other three groups get 2 points each.","如果只有第一组改选 2 分，第一组实际会得几分？":"If Group 1 alone switches to 2, how many points would it earn?","改选之后，第二组是唯一选择加 6 分的小组，所以得 6 分。其余四组（包括第一组）各得 2 分。":"After the switch, only Group 2 chooses 6, so it earns 6 points. The other four groups, including Group 1, earn 2 points each.","第一组单独改选就能从 0 分变成 2 分，所以原来的结果不是纳什均衡。":"Group 1 can improve from 0 to 2 points by switching alone, so the original outcome is not a Nash equilibrium.","五个小组选了 6、6、2、2、2，原来的结果是纳什均衡吗？":"Five groups choose 6, 6, 2, 2 and 2. Is this outcome a Nash equilibrium?","其他小组不变。看第一组单独改选 2 分后实际得几分，用改选前后的得分解释你们的判断。":"Keep the other choices fixed. Work out what Group 1 earns if it alone switches to 2. Compare its scores before and after the switch to explain your judgment.","三个小组选加 6 分、两个小组选加 2 分，原来的结果是纳什均衡吗？":"Three groups choose 6 points and two choose 2. Is the original outcome a Nash equilibrium?","其他小组保持不变。先看：只有一个选加 6 分的小组改选加 2 分，大家能拿到加分吗？再看：有两个小组同时改选呢？比较改选前后每个小组各得几分，判断原来的结果是不是纳什均衡，并简要说明理由。分数规则保持一致。":"Keep all other choices fixed. First, suppose one group that chose 6 switches to 2. Does everyone earn bonus points? Then consider what happens if two groups switch together. Using the same scoring rules, compare each group’s points before and after the changes and briefly explain whether the original outcome is a Nash equilibrium.","五个小组都选了“加 2 分”，每个小组都能加 2 分。下面哪一项正确检验了现在的结果？":"All five groups choose 2 and receive 2 points each. Which option correctly tests this outcome?","每个小组都能加 2 分，没有小组吃亏，所以现在的结果就是均衡。":"All groups earn 2 points, so no group loses out and the outcome is an equilibrium.","任意一个小组单独改选“加 6 分”，它就是唯一选“加 6 分”的小组，能加 6 分，比 2 分多；有小组单独改选能多得分，所以现在的结果不是均衡。":"Any group that switches to 6 on its own would be the only group choosing 6 and would earn 6 instead of 2. A group can gain by switching alone, so the outcome is not an equilibrium.","任意一个小组单独改选“加 6 分”，就变成两个小组选“加 6 分”，都只能加 0 分，所以现在的结果是均衡。":"If any group switches to 6 on its own, there will be two groups choosing 6 and both will get 0, so the outcome is an equilibrium.","任意一组独自改选加 6 分后，只有这一组选择加 6 分。它的得分从 2 分升到 6 分。":"A group that switches on its own becomes the only group choosing 6. Its score rises from 2 to 6.","原得分是 0、0、2、2、2。第一组单独改选后，五组得分是 2、6、2、2、2。第一组多得 2 分，原结果不是纳什均衡。":"The original scores are 0, 0, 2, 2 and 2. When Group 1 switches alone, the scores become 2, 6, 2, 2 and 2. Group 1 gains 2 points, so the original outcome is not a Nash equilibrium.","三个组选加 6 分时，各得 0 分，另两组各得 2 分。只改一组时，改选组得 2 分，剩余两组仍为 0 分。两组一起改选后，唯一选加 6 分的小组得 6 分，其余四组各得 2 分。一个小组单独改选就能多得 2 分，所以原结果不是纳什均衡。":"Initially the three groups that chose 6 earn 0 and the other two earn 2 each. If one group switches, it gets 2 and the two remaining groups that chose 6 still get 0. If two groups switch, the only group left choosing 6 earns 6 and the other four earn 2 each. One group can gain 2 points by switching alone, so the original outcome is not a Nash equilibrium.","恰有一组选加 6 分的结果是纳什均衡。该组改选会从 6 分降到 2 分，任何其他组改选都会从 2 分降到 0 分。":"Exactly one group choosing 6 is a Nash equilibrium. That group would fall from 6 to 2 by switching. Any other group would fall from 2 to 0 by switching.","认识左栏的三个功能":"Explore the three tools in the sidebar","认识底栏的三个功能":"Explore the three tools in the bottom bar","什么是纳什均衡？":"What is a Nash equilibrium?","今天怎样学？":"Today’s lesson","课堂":"Lesson","学概念、玩一局、写判断。":"Learn the concept, play a round, and explain your reasoning.","宠物小屋":"Pet house","买吃的、给宠物换装。":"Feed and dress your pet.","思考记录":"My notes","回看初答、共答和收获。":"Review your answers, group work, and reflections.","继续导学":"Continue","进入加分游戏":"Start the bonus-point game","上一页":"Previous page","上一阶段":"Previous stage","等老师开放下一阶段":"Waiting for your teacher to unlock the next stage","进入个人思考":"Continue to individual thinking","进入小组讨论":"Continue to group discussion","进入课堂交流":"Continue to class sharing","进入学习感悟":"Continue to reflection","查看学习总结":"View lesson recap","加分规则":"Scoring rules","加 2 分":"Take 2 points","固定 2 分":"Always earn 2 points","加 6 分":"Go for 6 points","每人一票，队内多数决定策略，平票选加 2 分。":"Each person gets one vote. Your group follows the majority. Ties go to 2 points.","只有 1 个小组选，得 6 分；2 个或以上小组选，得 0 分。":"One group choosing 6 earns 6 points. If two or more groups choose it, they each earn 0.","6 分 · 只有 1 个小组选":"6 points if exactly one group chooses it","0 分 · 2 个或以上小组选":"0 points if two or more groups choose it","2 分 · 怎么选都稳拿":"2 points guaranteed","生效 · 只有 1 个小组选加 6 分":"Success: only one group chose 6","固定加 2 分":"2 points guaranteed","未生效 · 至少 2 个小组选加 6 分":"No bonus: at least two groups chose 6","加分结算":"Bonus-point results","小组":"Group","选择":"Choice","加分":"Points","未投票":"No vote","选加 6 分：":"Groups choosing 6:","组 · 加分合计":" · Total points","分":"points","试一次":"Try it","五组的选择":"Choices across the five groups","第一组的实际得分":"Group 1’s score","五组的实际得分":"Scores across the five groups","改选前":"Before switching","改选后":"After switching","怎么判断一个结果是不是纳什均衡？":"How can you test for a Nash equilibrium?","开始独立思考":"Start individual thinking","查看改选结果":"See what changes","小组加分游戏":"Group bonus-point game","策略回合结束后可看本班结果。":"Class results will appear after the round.","正在连接班级":"Connecting to your class","重试同步":"Retry sync","课堂伙伴":"Classroom companion","先加入一个小组":"Join a group first","去我的小组":"Go to my group","暂无本队结果":"No result for your group yet","请回到「我的小组」确认入组状态。":"Check your membership under My group.","补学完成":"Catch-up complete","本队已结算":"Your group’s result is in","获得 1 点孵化经验。":"You earned 1 hatching XP.","点孵化经验":"hatching XP","投票已结束":"Voting has closed","补答一题，即可孵化并继续。":"Answer one catch-up question to hatch your pet and continue.","只有本组选加 6 分，实际能加几分？":"If your group alone chooses 6, how many points does it earn?","提交补学":"Submit catch-up answer","查看结果，迎接宠物":"View results and hatch my pet","等老师开放投票":"Waiting for your teacher to open voting","已投":"Voted for","人已投。结算前可改选。":"students voted. You can change your vote before scoring.","知识点":"Concept","游戏规则":"Game rules","本局结果":"Round results","参考与本局结果":"Reference and round results","参考卡页签":"Reference tabs","题目":"Questions","思考提示":"Thinking prompt","我的回答":"My answer","小组共同答案":"Our group answer","带上你的卡":"Start with your own answer","作答提示与 AI 引导":"Answering tips and AI guidance","问 AI":"Ask AI","比较收益":"Compare payoffs","检验稳定":"Test stability","提示类型":"Type of hint","我想弄清的步骤（可填写）":"What I want to clarify (optional)","复制带上下文的 AI 引导词":"Copy AI prompt with context","阅读题目并回答":"Read and answer the questions","保存小组":"Save group","保存":"Save","供组内互评和教师查看":"Visible to your group and teacher","先保存两题初答":"Save both initial answers first","等待组员提交初答":"Waiting for your groupmates’ answers","可以先分工。":"You can choose roles while you wait.","我的初答":"My initial answer","理解题":"Understanding check","思辨题":"Critical thinking","我的答案":"My answers","组员答案":"Groupmate’s answers","依据清楚吗？":"How clear is the reasoning?","先选一个等级":"Choose a rating","1 · 有判断，缺少依据":"1 · States a conclusion without evidence","2 · 有理由，可以再核对分数":"2 · Explains why, with points to check","3 · 判断与分数依据都清楚":"3 · Clear conclusion supported by the scores","给自己的答案写一条改进建议":"Write one way to improve your answer","给队友一条具体建议":"Give your groupmate one concrete suggestion","保存自检":"Save self-check","更新这条互评":"Update review","提交互评":"Submit peer review","我收到的建议（":"Feedback I received (","等待班级同步":"Waiting for class sync","本组需要":"This group needs:","取消角色":"Release role","人已选角色。":"people have chosen roles.","等待小组同步":"Waiting for group sync","等待记录员提交":"Waiting for the recorder to submit","记录员":"Recorder","保存前，先完成自检。":"Complete your self-check before saving.","保存前，先完成一次互评。":"Complete a peer review before saving.","保存前，请全组完成分工。":"Everyone needs a role before you save.","两题齐后全组可见":"Visible to the group once both answers are saved","自检初答":"Check my answer","互评初答":"Review answers","选择角色":"Choose roles","小组共答":"Group answers","一起检查两道题":"Check both questions together","讨论步骤":"Discussion steps","去选择角色":"Choose roles","去小组共答":"Open group answers","主持人":"Facilitator","自由讨论者":"Contributor","质疑者":"Skeptic","计时者":"Timekeeper","邀请每个人说一条理由":"Invite everyone to share one reason.","汇总、检验并提交两题共答":"Summarize, check, and submit both group answers.","用数据或例子补充一个观点":"Add a point supported by data or an example.","检查有没有遗漏反例":"Look for overlooked counterexamples.","提醒讨论用时和提交节点":"Keep track of discussion time and submission deadlines.","还没有公开的":"Nothing shared yet:","已点赞":"Liked","点赞":"Like","分享你的判断":"Share your reasoning","请先完成小组讨论":"Finish your group discussion first","互评、选角色，等记录员提交共答。":"Review an answer, choose a role, and wait for the recorder to submit.","交流顺序":"Sharing steps","1  分享与发言":"1  Share and speak","2  应用检验":"2  Apply the concept","应用检验":"Application check","任选一项":"Choose one option","判断正确":"Correct","单独改选加 6 分的组会从 2 分升到 6 分。":"A group that switches to 6 on its own goes from 2 points to 6.","查看解析":"See explanation","答错可以重试":"Try again","固定其他四组，再比较单独改选前后的得分。":"Keep the other four choices fixed and compare the score before and after switching.","轮到你发言":"It’s your turn to speak","说出判断和一条依据。已得 2 金币。":"Give your conclusion and one reason. You earned 2 coins.","口头分享":"Speak to the class","已举手 · 等老师点名":"Hand raised · Waiting to be called on","被点名 +2 金币":"Earn 2 coins when called on","取消举手":"Lower my hand","举手发言":"Raise my hand","观点对应的问题":"Question for your response","写下判断和一条依据":"Write your conclusion and one reason","更新班级观点":"Update class post","发布到班级":"Post to the class","保存到思考记录":"Save to my notes","书面交流":"Written discussion","写观点":"Write a post","看看大家的观点（":"Class posts (","观点":"post","去做应用检验":"Go to the application check","你有什么收获？":"What did you learn?","感悟":"reflection","我的感悟":"My reflection","看看大家的收获（":"Class reflections (","写一句收获或疑问":"Write one takeaway or question","如：我原来以为……，现在能解释……":"For example: I used to think… Now I can explain…","更新私人记录":"Update private note","仅自己保存":"Save privately","更新班级感悟":"Update shared reflection","已发布一条班级感悟。":"You shared a reflection with the class.","收获":"Takeaway","私人观点 · 理解题":"Private note · Understanding check","私人观点 · 思辨题":"Private note · Critical thinking","个人理解题":"My understanding check","个人思辨题":"My critical thinking answer","收到的互评":"Peer feedback","小组理解题":"Group understanding check","小组思辨题":"Group critical thinking answer","课堂表达":"Class contribution","提交初答后，这里会留下你的思考。":"Your work will appear here after your first submission.","往期课堂记录":"Past lessons","下载思考卡":"Download my notes","复制":"Copy","打印 / 存为 PDF":"Print / Save as PDF","思伴课堂成长卡":"Thought Buddy lesson record","完成本课":"Finish the lesson","宠物来信":"A note from your pet","今天学到了什么？和我分享一下吧！":"What did you learn today? I’d love to hear it!","本课获得":"Earned this lesson:","点经验 ·":"XP ·","查看思考记录":"View my notes","去宠物小屋":"Visit the pet house","教师端":"Teacher","返回学生端":"Student view","你来啦":"Welcome","让我们一起开始学习吧":"Let’s learn together","领养你的伙伴":"Adopt a companion","老师发的 8 位课程码":"8-character class code from your teacher","输入课程码":"Enter class code","课堂昵称":"Class nickname","如：小林":"e.g. Alex","宠物名字（可选）":"Pet name (optional)","如：布丁":"e.g. Pudding","随机选蛋":"Pick a random egg","领蛋并加入班级":"Adopt an egg and join the class","火纹蛋":"Ember Egg","棉云蛋":"Cloud Egg","爪印蛋":"Pawprint Egg","猫纹蛋":"Tabby Egg","小火龙":"Little Dragon","小羊":"Little Lamb","小狗":"Puppy","小猫":"Kitten","宠物口粮":"Pet food","恢复 2 点饱食度":"Restores 2 hunger points","看宠物 ·":"My pet ·","我的伙伴":"My companion","小伙伴":"Companion","饱食度":"Fullness","本课经验":"Lesson XP","爱心":"Care","待孵化":"Waiting to hatch","破壳中":"Hatching","肚子饿了":"Hungry","活力满满":"Full of energy","成长形态":"Grown form","已孵化":"Hatched","补充营养 · 2 币":"Feed egg · 2 coins","买食物并喂 · 2 币":"Buy food and feed · 2 coins","回课堂":"Back to class","去小屋":"Visit pet house","成长详情":"Growth details","金币":"coins","币":"coins","食物":"Food","皮肤":"Skins","配饰":"Accessories","宠物状态":"Pet status","金币记录":"Coin history","暂无金币记录。":"No coin transactions yet.","孵化后可使用皮肤与配饰。":"Skins and accessories unlock after hatching.","购买 ·":"Buy ·","· 背包":"· In bag:","份":"items","喂食":"Feed","取下":"Remove","装备中":"Equipped","装备":"Equip","我的小组":"My group","未分组":"Unassigned","课堂进度":"Class progress","课堂阶段":"Lesson stages","未分队":"Unassigned","· 课程码":"· Class code","等待课程同步":"Waiting for class sync","正在连接课程":"Connecting to class","刷新组队情况":"Refresh groups","等待老师开始":"Waiting for your teacher to start","先加入小组":"Join a group first","还有":"Still waiting:","人未分组。":"students need to join a group.","组待确认到齐。":"groups need to confirm attendance.","已全部到齐，等老师开放投票。":"Everyone is ready. Waiting for the teacher to start.","进入课堂导学":"Start the introduction","返回课堂":"Return to the lesson","本组已确认到齐":"Group attendance confirmed","本组待确认":"Group attendance pending","（我）":" (me)","已到场":"Present","待分工":"Roles pending","· 已交初答":"· Answers submitted","· 已投票":"· Voted","· 小组码":"· Group code","取消到齐确认":"Undo confirmation","确认本组到齐":"Confirm everyone is here","离开本组":"Leave this group","换组":"Switch groups","加入小组":"Join a group","4 位数字小组码":"4-digit group code","如：0826":"e.g. 0826","与你的组员输入同一个小组码。发起人看到全组到齐后，点击确认。":"Use the same code as your groupmates. The group creator confirms when everyone has arrived.","加入新小组":"Join a different group","组内留言":"Group messages","最近留言":"Recent messages","还没有留言。":"No messages yet.","写给队友":"Write to your group","发送给小组":"Send to group","仅同组可见":"Visible only to your group","教学安排":"Lesson plan","教学参考与讲解要点":"Teaching notes and answer key","理解题参考":"Understanding check · Answer key","思辨题参考":"Critical thinking · Answer key","教师口令":"Teacher passphrase","输入本场主持口令":"Enter the host passphrase","局域网看启动终端，公网向课堂管理员领取。":"For a LAN session, check the startup terminal. For an online class, ask the administrator.","验证并进入教师端":"Sign in as teacher","正在连接班级服务":"Connecting to the classroom service","联机教师端暂不可用":"Teacher view is temporarily unavailable","教师登录":"Teacher sign-in","口令和课程码在哪里？":"Where do I find the passphrase and class code?","局域网看启动终端。公网由管理员提供。":"Check the startup terminal on LAN. Ask the administrator for an online class.","学生课程码":"Student class code","教师开课后生成，学生用它加入课堂。":"Generated when you create a class. Students use it to join.","开设一节课":"Create a class","课程名称":"Class title","如：设计思维周四班":"e.g. Thursday Design Thinking","创建课程并生成课程码":"Create class and generate code","打开已有课程":"Reopen an existing class","原课程码":"Existing class code","输入 8 位课程码":"Enter the 8-character class code","打开该课程":"Open class","人已入课":"students joined","位机器人陪练":"practice bots","复制学生入课链接":"Copy student invite link","复制课程码":"Copy class code","刷新名单":"Refresh roster","待分组":"Not yet grouped:","查看课程名单（":"View class roster (","· 已确认":"· Confirmed","· 待确认":"· Pending","等待学生入课。":"Waiting for students to join.","等待学生入课":"Waiting for students to join","只有 1 位学生，开票时自动加入机器人陪练。":"Practice bots will join automatically when only one student is enrolled.","机器人陪练":"Practice bot","关闭":"Off","开启 · 小组不足 3 人时补员":"On · Fill groups with fewer than 3 members","人未分组 ·":"students unassigned ·","组待确认":"groups pending confirmation","陪练小队的选法":"Practice group’s choice","陪练小队":"Practice group","开始导学":"Start the introduction","导学已开放":"Introduction is open","同学可自行阅读三页导学。":"Students can read the three introduction pages at their own pace.","人已投票":"students voted","真人投齐后自动结算。":"Scores appear once all students have voted.","结束投票并自动结算":"Close voting and calculate scores","随机抽选一位":"Call on someone at random","当前没有同学举手。":"No hands raised.","已点名：":"Called on:","当前开放：":"Current stage:","开放下一阶段 ·":"Unlock next stage ·","全部阶段已开放。":"All stages are open.","策略回合":"Game round","完成分组":"Joined a group","完成投票":"Voted","提交两题初答":"Submitted both answers","完成互评":"Completed peer review","发布书面观点":"Published a post","已被点名":"Called on","通过应用检验":"Passed application check","保存学习感悟":"Saved reflection","课堂参与数据":"Class participation","开课后查看到课与学习进度。":"Start a class to see attendance and progress.","到课":"Present","交齐初答":"Both answers submitted","更多真人参与数据":"More participation data","当前举手":"Hands raised:","· 应用检验已作答":"· Attempted application check:","分组和成员进度":"Groups and member progress","已交初答":"Answers submitted","已互评":"Reviewed a peer","已通过检验":"Passed the check","已投票":"Voted","待投票":"Vote pending","已交两题":"Both answers submitted","初答未完成":"Initial answers pending","待互评":"Peer review pending","已发观点":"Posted","未发观点":"No post","已点名":"Called on","正在举手":"Hand raised","未举手":"Hand down","已记感悟":"Reflection saved","待记感悟":"Reflection pending","查看两道初答":"View both initial answers","等学生建立第一个小组。":"Waiting for the first group.","此前保存的观察":"Saved observations","旧课堂":"Previous class","教师控制台":"Teacher dashboard","教案":"Lesson plan","控场":"Class controls","参与数据":"Participation","教师工具":"Teacher tools","暂停":"Pause","计时":"Start timer","归零":"Reset timer","退出教师登录":"Sign out","课堂设置":"Class settings","宠物温和提醒":"Gentle pet reminders","投票与发言在班内同步，宠物和背包保存在此浏览器。":"Votes and posts sync across the class. Your pet and inventory stay in this browser.","开始另一场课堂":"Join another class","开始另一场课堂？":"Join another class?","新场次从导学开始。当前课会保留在思考记录，宠物、装扮、背包与余额会带到新一场。":"The next class starts with the introduction. This lesson stays in My notes, and your pet, outfit, inventory, and coins carry over.","开始新场次":"Join a new class","功能导览和概念":"Getting started and key concept","判断演示与独立思考":"Worked example and individual thinking","小组互评与讨论":"Peer review and discussion","收获和总结":"Reflection and recap","约 3 分钟":"About 3 min","约 5 分钟":"About 5 min","约 4 分钟":"About 4 min","约 2 分钟":"About 2 min","说明几个入口，再用最佳回应讲清纳什均衡。":"Show students how to navigate and explain Nash equilibrium using best responses.","请学生各自投票，系统多数汇总、自动结算。":"Have students vote. The system determines each group’s majority choice and calculates scores.","每人保留两题的判断与理由，卡住时可看参考卡。":"Students write a conclusion and reason for each question. They can consult the reference if needed.","先评一位组员，再分角色。记录员提交全组共答。":"Review a groupmate’s work, then assign roles. The recorder submits the group answers.","发布两题相关见解，邀请举手同学分享并做应用检验。":"Post ideas about the questions, invite students to speak, and run the application check.","每人记录一个收获，回看初答、小组答案和宠物成长。":"Have each student record a takeaway and revisit their answers, group work, and pet progress.","在一个策略组合中，给定其他参与者的策略，每位参与者采取的都是自己的最佳回应。存在这种相互最佳回应时，该组合构成纯策略纳什均衡。":"A strategy profile is a pure-strategy Nash equilibrium when every player’s strategy is a best response to the other players’ strategies.","原收益至少等于任一单方改选后的收益":"The current payoff is at least as high as the payoff after any unilateral change","s₋ᵢ* 表示其他参与者的策略，sᵢ 是本方能改选的任一策略。收益一样也满足条件。":"s₋ᵢ* denotes the other players’ strategies, and sᵢ is any alternative strategy for this player. Equal payoffs also satisfy the condition.","阅读":"Read","MIT 博弈论讲义":"MIT game theory notes","好耶！只有我们组选了加 6 分，6 分到手啦！":"Yay! We were the only group to pick 6, and we got all 6 points!","嘿嘿，稳拿 2 分！换个选法又会怎样呀？":"Two points in the bag! What would happen if we switched?","唔，这轮有不止一组想加 6 分。换个选法会怎样呀？":"Oops, several groups went for 6. What if we had picked something else?","咚咚，我在蛋壳里！等你投完票就来见你～":"Tap tap! I’m in my egg. See you after you vote!","蛋壳松动啦！出结果我就钻出来～":"My shell is cracking! I’ll pop out when the scores are ready.","咕噜咕噜，肚子空空，想吃点东西啦～认真写下你的想法，给我攒点口粮钱吧！":"Rumble, rumble. I could use a snack! Write down your thinking to earn some food coins.","你每认真想一步，我就长大一点。看，我又长高啦～":"Every time you think a little harder, I grow a little bigger. Look at me now!","我陪你安静想一会儿～先写自己的判断，再用得分给它找个理由吧！":"I’ll think quietly with you. Start with your own judgment, then see if the scores back it up.","嗝，吃饱啦！下一题也一起想吧～":"Burp! I’m full. Let’s think through the next question together.","钻出来啦！刚才你为什么这么选？悄悄告诉我吧～":"I’m out! What made you choose that option? You can tell me.","保存两题 +4 金币":"Save both answers · +4 coins","完成共答 +1 金币":"Finish the group answers · +1 coin","完成互评 +4 金币":"Finish a peer review · +4 coins","首次发帖 +1 金币":"First post · +1 coin","首次保存 +4 金币":"First save · +4 coins","，可买食物或装备。":". Spend them on food or pet gear.","给你的作答提示":"’s writing tip","想一个办法，让五个小组都能拿到加分。":"Can you find a way for all five groups to earn bonus points?","给大家的判断补一条分数依据。":"Use the scores to back up your group’s judgment.","你们的分析能帮哪个小组改变选择？":"Which group might change its choice based on your analysis?","挑一处能帮队友补全理由的地方。":"Find one place where your groupmate could strengthen their reasoning.","用一个分数或例子支持你的判断。":"Back up your judgment with a score or an example.","改选前后各得几分？我陪你一起算。":"How many points before and after the switch? Let’s work it out together.","我竖起耳朵啦！说一件你今天想通的事吧～":"I’m all ears! Tell me one thing you figured out today.","来接一题小挑战！我在旁边给你加油～":"Ready for a quick challenge? I’m cheering for you!","悄悄写一句你自己的判断吧～再用改选前后的得分查一查，我陪你想！":"Write down your own judgment, then compare the scores before and after switching. I’ll help you think it through!","写下一件能讲清楚的事，给我攒点口粮钱吧。":"Write down one thing you can explain to earn me some snack money.","请等老师开放下一阶段。":"Wait for your teacher to unlock the next stage.","课堂状态已更新":"Class updated","课程已创建，课程码已生成":"Class created and code generated","已加入小组。":"You joined the group.","已保存到思考记录，仅自己可见。":"Saved privately to My notes.","观点已发布，可以查看班级的其他观点。":"Post published. You can now browse other class posts.","已发布班级感悟，并保存一份到思考记录。":"Reflection shared and saved in My notes.","已保存到你的私人思考记录。":"Saved to your private notes.","请填写课堂昵称。":"Enter your class nickname.","请填入老师发布的 8 位课程码，包含数字或 A–F。":"Enter the 8-character class code from your teacher. Use digits and A–F.","请输入 4 位数字小组码。":"Enter a 4-digit group code.","请由小组发起人确认成员到齐。":"Ask the group creator to confirm attendance.","还有学生未加入小组，请等所有学生完成分组。":"Some students still need to join a group.","还有小组未确认到齐，请等各组发起人确认。":"Some group creators still need to confirm attendance.","请先完成当轮加分结算。":"Finish scoring this round first.","课堂进度已更新，请刷新后再试。":"The class stage has changed. Refresh and try again.","正在连接课堂":"Connecting to the class","联机课堂暂不可用":"Online classroom is temporarily unavailable","重试联机":"Reconnect","加入班级请打开老师发的课堂网址。":"Open the class website your teacher shared to join.","请向老师索取最新版课堂网址。":"Ask your teacher for the latest class link.","正在等待主持人配置班级服务。":"Waiting for the host to set up the classroom service.","请向主持人确认班级服务正在运行，然后重试。":"Check with the host that the classroom service is running, then try again.","蜂蜜便当":"Honey bento","恢复 3 点饱食度":"Restores 3 fullness points","薄荷皮肤":"Mint skin","清凉薄荷色":"Cool mint","蜜桃皮肤":"Peach skin","暖暖蜜桃色":"Warm peach","暮紫皮肤":"Lilac skin","柔和丁香紫":"Soft lilac","小领结":"Bow tie","四叶草":"Four-leaf clover","初始赠送":"Starter item","星星发夹":"Star hair clip","小小的星光":"A little starlight","格纹围巾":"Plaid scarf","软软的保护色":"Soft and cozy","圆框眼镜":"Round glasses","认真探索时戴上":"For curious explorers","小小王冠":"Tiny crown","为勇敢的想法加冕":"A crown for brave ideas","主导航":"Main navigation","小屋":"Pet house","记录":"Notes","教师":"Teacher","点名":"Call on","发言":"Speak","未作答":"Unanswered","答对":"Correct","需复核":"Try again","完成个人初答":"Initial answers completed","完成个人自检":"Self-check completed","完成同伴互评":"Peer review completed","完成小组共答":"Group answers completed","发布班级观点":"Class post published","记录学习收获":"Reflection saved","教师选中发言":"Called on by the teacher","观点收到同伴点赞":"A peer liked your post","学习感悟收到点赞":"A peer liked your reflection","投出第一票，蛋壳开裂":"First vote cast and the egg is cracking","孵化啦！":"hatched!","请补上一句自己的解释，再保存。":"Add your own explanation before saving.","请写几个有意义的词或一句短话，例如「另一方案的收益更低」。":"Write a meaningful phrase or sentence, such as “The other choice pays less.”","请用自己的话说明判断或疑问。":"Explain your reasoning or question in your own words.","请分别写两题的理由，或说明各自的疑问。":"Give each question its own explanation or question.","请补一句你的依据。可以写你比较了什么、观察到了什么，或具体哪里还不确定。":"Add one reason. Say what you compared, what you noticed, or where you’re unsure.","请写一条能帮助同学修改的建议，例如「补上改选后的分数」。":"Give one concrete suggestion, such as “Add the score after switching.”","请写一个具体收获或疑问，例如「我现在会比较换策略前后的收益」。":"Write a specific takeaway or question, such as “I can now compare payoffs before and after changing strategies.”","先在草稿里写一个判断，或者说明你卡在比较哪两种选择。复制后，AI 会先帮你找一个可以自己验证的下一步。":"Start with a draft judgment or say which two choices are hard to compare. The AI prompt asks for one next step you can check yourself.","固定其他队的选择，列出本队改选前后两种情形，再数一遍选加 6 分的组数。":"Keep the other choices fixed, write down the two outcomes, and count how many groups choose 6 in each.","全班分数更高只说明大家合起来收益更高。要检验稳定，还要问一队能否在其他队不动时多得分。":"A higher class total means the groups earn more together. To test stability, ask whether one group could gain by switching alone.","我认为……。本队留下得……，改选得……。":"I think… Our group gets… if it stays and… if it switches.","……的总分更高。我建议……，这样各队就能……。":"The total is higher when… I suggest… so the groups can…","如：我不确定这时有几个小组选加 6 分":"e.g. I’m unsure how many groups choose 6 after the switch","如：可以补上改选后的分数":"e.g. Add the score after switching","已保存。现在可以继续写":"saved. You can now answer:","两题已保存，可以进入小组讨论。":"Both answers saved. Continue when group discussion opens.","两题已保存，本组成员现在可以查看共答。":"Both answers saved. Your group can now see them.","关闭窗口":"Close","组":"group","人":"people","选":"Select","等":"and others","我的":"My","购买食物并喂养":"Bought food and fed pet","领养了一颗宠物蛋":"Adopted a pet egg","题面以五组为例，本局按实际小组数结算。":"The example uses five groups. Your round is scored using the actual groups in your class.","互评示例":"Peer review examples","示例·小岚":"Example · Lan","示例·阿沐":"Example · Mu","两个组选加 6 分，各得 0 分。其他小组不变，第一组改选加 2 分，得分从 0 变成 2。因此，原来的结果不是纳什均衡。":"Two groups go for 6, so each gets 0. If everyone else stays put and Group 1 switches to 2, it goes from 0 to 2. That makes the original outcome fail the Nash equilibrium test.","原来有两个组选加 6 分。第一组改选后拿到 2 分，也让第二组成为唯一选加 6 分的小组，拿到 6 分。":"Two groups initially choose 6. After Group 1 switches, it earns 2 and Group 2 becomes the only group choosing 6, so it earns 6.","请先提交两道个人初答。":"Submit both individual answers first.","请选择已提交初答的其他组员。":"Select a groupmate who has submitted both answers.","请先完成互评、选角色并阅读小组共答。":"Complete your peer review, choose a role, and read the group answers first.","请先答对应用检验，再记录学习感悟。":"Answer the application check correctly before saving your reflection.","请先写下想保存的观点。":"Write something before saving your post.","课堂已更新":"Class updated","请先连接班级服务。":"Connect to the classroom service first.","同步失败，请重试。":"Sync failed. Please try again.","当前链接没有可用的班级服务，请确认部署版本。":"This link could not reach the classroom service. Check the deployment version.","请通过老师发的课堂网址打开。":"Open the classroom link shared by your teacher."};
 const C=Classroom;
 const KEY='thinkbuddy-student-v6', TKEY='thinkbuddy-teacher-v6';
 const entryQuery=new URLSearchParams(location.search);
 const invitedCode=(entryQuery.get('class')||'').trim().toUpperCase();
 const hasInvite=/^[A-F0-9]{8}$/.test(invitedCode);
-const stageTitles=['课堂导学','情境体验','个人思考','小组讨论','课堂交流','学习感悟','学习总结'];
+const stageTitles=['课堂导学','加分策略回合','独立思考','小组讨论','课堂交流','学习感悟','学习总结'];
 const learnerDefault={joined:false,nickname:'',petName:'',pet:'dragon',teamName:'',teamCode:'',
   coins:0,sat:1,growth:0,lessonXp:0,owned:['bow','leaf'],equip:{head:null,neck:null,face:null},skin:'default',
   inventory:{berry:0,bento:0},earned:{},completed:{},maxUnlocked:0,stage:0,guide:0,resultSeen:false,
@@ -841,6 +838,7 @@ if(s.mode!=='class'||(s.joined&&!s.online)){
 let t=load(TKEY,teacherDefault);
 let view=s.joined?'class':'welcome', pick=s.pet, toastTimer, reaction=false, modalKind='';
 let teacherSession, teacherAccessToken='', teacherVerified=false, teacherData=null, studentData=null, teacherPanel='control';
+let demoOpen=false,demoSeen=false;
 let referenceIndex=0,hintIndex=0,answerIndex=0,groupTab=0,exchangeTab=0;
 let lastError='',teacherError='',localForm={nickname:s.nickname,petName:s.petName,code:hasInvite?invitedCode:''},busy=false,polling=false,syncMessage='';
 let serverReady=location.protocol==='file:'?false:null,serverReason='',stageAt=Date.now(),lastInput=Date.now(),lessonMenu=false,reminderText='';
@@ -853,12 +851,39 @@ try{
 }catch{}
 const $=q=>document.querySelector(q);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let language=localStorage.getItem('thinkbuddy-language')==='en'?'en':'zh';
+const englishPattern=new RegExp(Object.keys(english).sort((a,b)=>b.length-a.length)
+  .map(key=>key.replace(/[.*+?^$${}()|[\]\\]/g,'\\$&')).join('|'),'g');
+function translate(text){
+  if(language!=='en')return text;
+  return text.replace(/([0-9]+) 组(?=$| ·)/g,'Group $1')
+    .replace(englishPattern,(key,offset)=>{
+      const left=/[0-9A-Za-z]/.test(text[offset-1]||'')?' ':'';
+      const right=/[0-9A-Za-z]/.test(text[offset+key.length]||'')?' ':'';
+      return left+english[key]+right;
+    });
+}
+const userText=value=>'<span translate="no">'+esc(value)+'</span>';
+function localized(markup){
+  if(language!=='en')return markup;
+  return markup.replace(/<textarea\b[^>]*>[\s\S]*?<\/textarea>|<span translate="no">[\s\S]*?<\/span>|<[^>]+>|[^<]+/g,part=>{
+    if(part.startsWith('<textarea')||part.startsWith('<span translate="no">')){
+      if(part.startsWith('<span'))return part;
+      const end=part.indexOf('>');
+      return attributes(part.slice(0,end+1))+part.slice(end+1);
+    }
+    return part.startsWith('<')?attributes(part):translate(part);
+  });
+  function attributes(tag){
+    return tag.replace(/((?:aria-label|placeholder|title)=")([^"]*)"/g,(_,start,value)=>start+translate(value)+'"');
+  }
+}
 const petDef=id=>PETS.find(p=>p.id===id)||PETS[0];
 const good=id=>GOODS.find(g=>g.id===id);
 const has=id=>s.owned.includes(id);
 
 const nextText=['完成导学，进入游戏','进入个人思考','进入小组讨论','进入课堂交流','进入学习感悟','查看学习总结'];
-const guideTitles=['认识左栏的三个功能','什么是纳什均衡？','怎样判断一个结果是不是均衡？','今天怎样学？'];
+const guideTitles=['认识左栏的三个功能','什么是纳什均衡？','今天怎样学？'];
 function dataAttr(name,value){return 'data-'+name+'="'+esc(value)+'"';}
 function actionButton(label,action,value,chosen=false,disabled=false){
   return btn(label,action,'outline'+(chosen?' sel':''),dataAttr('value',value)+' aria-pressed="'+chosen+'" '+(disabled?'disabled':''));
@@ -899,10 +924,10 @@ function successLine(){
 function learningPetHint(step,q=answerIndex){
   if(!s.reminders)return '';
   const lines={
-    own:['我帮你记账！改选前后各返几元呀？','我想凑个团～大家怎么约好一起拼呢？'],
-    group:['你算出的金额也写上吧，我来当小账本！','你们的办法能让哪个小队也想加入呀？'],
-    review:['给队友递个小提示吧！哪一步还可以补一补？'],
-    post:['试着用收益数字或例子，支持你的判断。'],
+    own:['改选前后各得几分？我陪你一起算。','想一个办法，让五个小组都能拿到加分。'],
+    group:['给大家的判断补一条分数依据。','你们的分析能帮哪个小组改变选择？'],
+    review:['挑一处能帮队友补全理由的地方。'],
+    post:['用一个分数或例子支持你的判断。'],
     reflection:['我竖起耳朵啦！说一件你今天想通的事吧～']
   };
   const reward={own:'保存两题 +4 金币',group:'完成共答 +1 金币',review:'完成互评 +4 金币',
@@ -914,8 +939,10 @@ function shortField(name,label,placeholder,opts={}){
   const value=opts.secret?'':localForm[name]||'';
   return '<label class="v6-field">'+label+'<input class="field" data-form="'+name+'"'+(opts.numeric?' inputmode="numeric" pattern="[0-9]{4}"':'')+' type="'+(opts.secret?'password':'text')+'" autocomplete="'+(opts.secret?'current-password':'off')+'" maxlength="'+(opts.max||40)+'" placeholder="'+esc(placeholder)+'" value="'+esc(value)+'"></label>';
 }
+function stageAvailable(n){return n<=(currentInfo()?.lessonStage??-1);}
+function waitForTeacher(){return '<p role="status" class="action-note">等老师开放下一阶段</p>';}
 function seqNext(i,relabel=''){
-  return '<div class="v6-actions lesson-actions">'+(s.completed[i]&&i<6?btn(relabel||nextText[i],'step-next'):'')
+  return '<div class="v6-actions lesson-actions">'+(s.completed[i]&&i<6?(stageAvailable(i+1)?btn(relabel||nextText[i],'step-next'):waitForTeacher()):'')
     +(i>0?btn('上一阶段','step-back','ghost'):'')+'</div>';
 }
 function roundOutcome(){
@@ -925,15 +952,15 @@ function roundOutcome(){
 function petLine(){
   const outcome=roundOutcome();
   if(outcome){
-    if(outcome==='win')return '好耶，拼成啦！5 元返现，我都想蹦起来了！';
-    if(outcome==='draw')return '嘿嘿，3 元稳稳到手。换个选法又会怎样呀？';
-    if(outcome==='loss')return '呜，这回落单啦，拿到 1 元。下次我们先找个拼单搭子！';
+    if(outcome==='win')return '好耶！只有我们组选了加 6 分，6 分到手啦！';
+    if(outcome==='draw')return '嘿嘿，稳拿 2 分！换个选法又会怎样呀？';
+    if(outcome==='loss')return '唔，这轮有不止一组想加 6 分。换个选法会怎样呀？';
   }
   if(s.growth<2)return s.growth===0?'咚咚，我在蛋壳里！等你投完票就来见你～':'蛋壳松动啦！出结果我就钻出来～';
   if(s.sat<=1)return '咕噜咕噜，肚子空空，想吃点东西啦～认真写下你的想法，给我攒点口粮钱吧！';
   const participation=Object.keys(s.earned).filter(key=>/:(answer|review|group|reflect)$/.test(key)).length;
   if(s.growth>=3&&participation>=2)return '你每认真想一步，我就长大一点。看，我又长高啦～';
-  if(s.stage===2)return '我陪你安静想一会儿～先写自己的判断，再用返现金额给它找个理由吧！';
+  if(s.stage===2)return '我陪你安静想一会儿～先写自己的判断，再用得分给它找个理由吧！';
   if(s.sat===3)return '嗝，吃饱啦！下一题也一起想吧～';
   return '钻出来啦！刚才你为什么这么选？悄悄告诉我吧～';
 }
@@ -958,6 +985,7 @@ function petCard(){
 function header(){
   const teacherViewOpen=['teacher','teacher-auth'].includes(view);
   return '<header class="top v6-top"><div class="brand"><span class="logo">'+pcanvas('logo')+'</span>思伴 <span class="release">v'+C.version+'</span></div><div class="top-actions">'
+    +btn(language==='en'?'中文':'English','language','outline','lang="'+(language==='en'?'zh-CN':'en')+'"')
     +(s.joined&&!teacherViewOpen?btn('看宠物 · '+s.coins+' 金币','show-pet','outline'):'')
     +btn(teacherViewOpen?'返回学生端':'教师端',teacherViewOpen?'student':'teacher','ghost')+'</div></header>';
 }
@@ -991,52 +1019,63 @@ function definition(){
     +'<p class="small">s₋ᵢ* 表示其他参与者的策略，sᵢ 是本方能改选的任一策略。收益一样也满足条件。</p>'
     +'<p class="small">阅读 <a href="https://doi.org/10.1073/pnas.36.1.48" target="_blank" rel="noopener noreferrer">Nash（1950）</a> 与 <a href="https://ocw.mit.edu/courses/14-126-game-theory-spring-2016/" target="_blank" rel="noopener noreferrer">MIT 博弈论讲义</a></p>';
 }
-function plainDefinition(){
-  return '<ol class="lesson-list"><li>固定其他四个小队的选法。</li><li>只让一个小队改选，比较它改选前后拿到的钱。</li><li>逐一检查五个小队。只要有一队改选可以多拿钱，当前结果就没有达到均衡。每一队都不能多拿钱，结果就是纳什均衡。</li></ol>';
-}
+const gameIntro = "这是一个可以加平时分的互动小游戏，大家可以点击按钮选择为自己的小组加2分或者加6分，结算规则为：选“加 2 分”的小组，不管其他小组怎么选，都加 2 分；选“加 6 分”的小组，恰好只有 1 个小组选“加 6 分”时，这个小组加 6 分，其余四个小组各加 2 分。";
+const nashDefinition = ["纳什均衡是博弈论中的一个核心概念：在一个博弈中，如果每个参与者都选择了自己的策略，并且没有任何人能在其他人策略不变的情况下，通过单独改变自己的策略而获得更高收益，那么这个策略组合就是一个纳什均衡。", "在一个局面里，每个参与者都选好了自己的策略；给定其他人的策略，每个人当前的策略都是对自己最有利的回应，换成别的不会更好，这个策略组合就叫纯策略纳什均衡。", "别人都不变时，我“不换”得到的 ≥ 我“换一种做法”得到的。每个人都满足这一点，就达到均衡（一样多也算）。"];
+const testDefinition = "固定其他小组的选择，看有没有一个小组能靠自己改选多得分。只要有一个小组能多得分，这个结果就不是纳什均衡。如果每个小组单独改选都无法多得分，这个结果就是纳什均衡。";
+function plainDefinition(){return '<p>'+testDefinition+'</p>';}
 function guidePage(){
-  const heading=s.guide===0?'<span class="tour-desktop"><i aria-hidden="true"></i>认识左栏的三个功能</span><span class="tour-mobile"><i aria-hidden="true"></i>认识底栏的三个功能</span>':guideTitles[s.guide];
+  const page=Math.min(2,s.guide);
+  const heading=page===0?'<span class="tour-desktop">认识左栏的三个功能</span><span class="tour-mobile">认识底栏的三个功能</span>':guideTitles[page];
   const pages=[
     '<div class="v6-tour"><article><strong>课堂</strong><p>学概念、玩一局、写判断。</p></article><article><strong>宠物小屋</strong><p>买吃的、给宠物换装。</p></article><article><strong>思考记录</strong><p>回看初答、共答和收获。</p></article></div>',
-    '<p class="concept-key">纳什均衡是博弈论中的一个核心概念。在一个博弈中，如果每个参与者都选了自己的策略，且其他人策略不变时，任何人都不能靠单独改选获得更高收益，这个策略组合就是纳什均衡。</p>'
-      +'<h2>五个小队点外卖</h2><p>中午，你和班上的其他小队要各自点外卖。平台的返现活动有两种选法。</p>'+payoffGuide()+'<p>返现最多的小队获胜。</p>'+disclosure('查看正式定义和出处',definition(),'nash-definition'),
-    '<p>其他小队的选法固定时，如果谁也不能靠单独改选多拿现金，大家就都没有独自改选的动力。</p>'+plainDefinition(),
+    '<p class="concept-key">'+nashDefinition[0]+'</p><ol start="2" class="lesson-list">'+nashDefinition.slice(1).map(line=>'<li>'+line+'</li>').join('')+'</ol>',
     lessonPlan()
   ];
-  return '<div class="v6-heading"><div class="v6-kicker">导学 · '+(s.guide+1)+' / '+pages.length+'</div><h1>'+heading+'</h1></div>'
-    +panel('',pages[s.guide])
-    +'<div class="v6-actions lesson-actions">'+btn(s.guide<pages.length-1?'继续导学':'进入策略游戏',s.guide<pages.length-1?'guide-next':'guide-complete')
-    +(s.guide>0?btn('上一页','guide-back','ghost'):'')+'</div>';
+  return '<div class="v6-heading"><div class="v6-kicker">导学 · '+(page+1)+' / 3</div><h1>'+heading+'</h1></div>'
+    +panel('',pages[page])
+    +'<div class="v6-actions lesson-actions">'+(page<2?btn('继续导学','guide-next'):stageAvailable(1)?btn('进入加分游戏','guide-complete'):waitForTeacher())
+    +(page>0?btn('上一页','guide-back','ghost'):'')+'</div>';
 }
 function payoffGuide(){
-  return '<dl class="payoff-guide" aria-label="外卖返现"><div><dt>单独下单</dt><dd>固定 <strong>3 元</strong></dd></div>'
-    +'<div><dt>拼单</dt><dd>至少两个小队一起拼单，拼成的每队各拿 <strong>5 元</strong>。只有自己一个小队拼，拿 <strong>1 元</strong>。</dd></div></dl>';
+  return '<dl class="payoff-guide" aria-label="加分规则"><div><dt>加 2 分</dt><dd>固定 2 分</dd></div>'
+    +'<div><dt>加 6 分</dt><dd>只有 1 个小组选，得 6 分；2 个或以上小组选，得 0 分。</dd></div></dl>';
 }
-function rulesCard(){
-  return payoffGuide()+'<p>每人一票，队内多数决定策略，平票选单独下单。以 3 元为基准，5 元为胜，1 元为败。每 1 元兑换 1 金币。</p>';
-}
+function rulesCard(){return payoffGuide()+'<p>每人一票，队内多数决定策略，平票选加 2 分。</p>';}
 function resultsTable(result){
   if(!result)return '<p>策略回合结束后可看本班结果。</p>';
-  return '<div class="tablewrap v6-table"><table><thead><tr><th scope="col">小队</th><th scope="col">选法</th><th scope="col">返现金额</th></tr></thead><tbody>'
-    +result.teams.map(team=>'<tr><th scope="row">'+esc(team.name)+'</th><td>'+esc(C.choices[team.choice]||'未投票')+'<br><small>拼 '+team.joint+' · 不拼 '+team.solo+'</small></td><td>'+(team.choice?team.points+' 元':'—')+'</td></tr>').join('')
-    +'</tbody></table></div><p class="small">选拼单 '+result.jointCount+' 队 · 返现合计 '+result.total+' 元</p>';
+  const winners=result.teams.filter(team=>team.choice==='joint');
+  const lead=winners.length===1?statusCard('生效 · 只有 1 个小组选加 6 分',esc(winners[0].name)):'';
+  return lead+'<div class="tablewrap v6-table"><table><thead><tr><th scope="col">小组</th><th scope="col">选择</th><th scope="col">加分</th></tr></thead><tbody>'
+    +result.teams.map(team=>'<tr><th scope="row">'+esc(team.name)+'</th><td>'+esc(C.choices[team.choice]||'未投票')+'</td><td>'+(team.choice?team.points+' 分':'—')+'</td></tr>').join('')
+    +'</tbody></table></div><p class="small">选加 6 分：'+result.jointCount+' 组 · 加分合计 '+result.total+' 分</p>';
+}
+function judgmentDemo(){
+  const example='<h2>试一次</h2><p>五个小组分别选了 6、6、2、2、2。有两个小组选 6 分，所以这两个小组得 0 分，其他三个小组各得 2 分。</p>'
+    +'<p><strong>如果只有第一组改选 2 分，第一组实际会得几分？</strong></p>';
+  const rows=[['五组的选择','6、6、2、2、2','2、6、2、2、2'],['第一组的实际得分','0 分','2 分'],['五组的实际得分','0、0、2、2、2','2、6、2、2、2']];
+  const answer='<div class="tablewrap v6-table"><table><thead><tr><th></th><th scope="col">改选前</th><th scope="col">改选后</th></tr></thead><tbody>'
+    +rows.map(([label,before,after])=>'<tr><th scope="row">'+label+'</th><td>'+before+'</td><td>'+after+'</td></tr>').join('')
+    +'</tbody></table></div><p>改选之后，第二组是唯一选择加 6 分的小组，所以得 6 分。其余四组（包括第一组）各得 2 分。</p>'
+    +statusCard('第一组单独改选就能从 0 分变成 2 分，所以原来的结果不是纳什均衡。');
+  return stageHeading(2,'怎么判断一个结果是不是纳什均衡？')+panel('',plainDefinition()+example
+    +(demoOpen?answer+btn('开始独立思考','demo-next'):btn('查看改选结果','demo-reveal')))+seqNext(2);
 }
 function currentInfo(){return studentData;}
 function roundPage(info){
   const me=info?.me;
-  if(!info)return stageHeading(1,'五个小队点外卖')+statusCard('正在连接班级',esc(syncMessage))+btn('重试同步','sync','outline');
+  if(!info)return stageHeading(1,'小组加分游戏')+statusCard('正在连接班级',esc(syncMessage))+btn('重试同步','sync','outline');
   const companion='<aside class="pet-writing-hint round-pet" aria-label="课堂伙伴">'+petSpeech()+pcanvas('current','hint-pet outcome-'+roundOutcome())+'</aside>';
   if(!me?.team)return stageHeading(1,'先加入一个小组')+btn('去我的小组','nav','primary',dataAttr('value','team'))+seqNext(1);
   if(info.result){
-    const heading=stageHeading(1,'拼单结算');
+    const heading=stageHeading(1,'加分结算');
     const team=info.result.teams.find(x=>x.id===me.team);
     if(!team)return heading+statusCard('暂无本队结果','请回到「我的小组」确认入组状态。')+seqNext(1);
     const outcome=C.outcomes[team.key];
     const eligible=me.vote||me.catchup;
     const lead=eligible?statusCard(me.catchup?'补学完成':esc(outcome?.label||'本队已结算'),
-      me.catchup?'获得 1 点孵化经验。':team.points+' 元返现 · '+team.points+' 金币 · '+team.xp+' 点孵化经验')
+      me.catchup?'获得 1 点孵化经验。':team.points+' 分 · '+team.points+' 金币 · '+team.xp+' 点孵化经验')
       :statusCard('投票已结束','补答一题，即可孵化并继续。');
-    const catchup=payoffGuide()+'<label class="v6-field">如果只有你队拼单，你队返现几元？<input type="number" inputmode="numeric" class="field" data-form="catchup" value="'+esc(localForm.catchup||'')+'"></label>';
+    const catchup=payoffGuide()+'<label class="v6-field">只有本组选加 6 分，实际能加几分？<input type="number" inputmode="numeric" class="field" data-form="catchup" value="'+esc(localForm.catchup||'')+'"></label>';
     return heading+panel('',lead+(s.resultSeen?resultsTable(info.result):(!eligible?catchup:''))
       +errors()+(!eligible?btn('提交补学','catchup'):s.resultSeen?'':btn('查看结果，迎接宠物','round-read')))
       +companion+seqNext(1);
@@ -1044,13 +1083,11 @@ function roundPage(info){
   const count=info.enrolled;
   const disabled=info.phase!=='voting';
   const voteButtons=Object.entries(C.choices).map(([value,label])=>'<button type="button" class="v6-strategy '+(me.vote===value?'sel':'')+'" data-action="vote" '+dataAttr('value',value)+' aria-pressed="'+(me.vote===value)+'" '+(disabled?'disabled':'')+'><strong>'+label+'</strong>'
-    +(value==='joint'?'<span><b>5 元</b> · 至少两个小队一起拼单</span><span><b>1 元</b> · 只有自己一个小队拼单</span>':'<span><b>3 元</b> · 固定收益</span>')+'</button>').join('');
-  return stageHeading(1,'这顿外卖怎么点？','作为小队成员，你需要选择是否拼单。队内票多的选项胜出，平票选单独下单。')
-    +panel('',(disabled?statusCard('等老师开放投票')
+    +(value==='joint'?'<span>6 分 · 只有 1 个小组选</span><span>0 分 · 2 个或以上小组选</span>':'<span>2 分 · 怎么选都稳拿</span>')+'</button>').join('');
+  return stageHeading(1,'现在我们来玩一个加分游戏：你会选择怎么加分？',gameIntro+(info.teams.length===5?'':'<br>题面以五组为例，本局按实际小组数结算。'))
+    +panel('','<p>每人一票，队内多数决定策略，平票选加 2 分。</p>'+(disabled?statusCard('等老师开放投票')
       :me.vote?statusCard('已投 '+esc(C.choices[me.vote]),info.submitted+' / '+count+' 人已投。结算前可改选。'):'')
-    +'<div class="v6-strategies">'+voteButtons+'</div>'+errors()
-    +disclosure('结算规则','<p>5 元为胜，3 元为平局，1 元为败。每 1 元兑换 1 金币。</p>'
-      +'<p>结算后公开各队结果。</p>','round-scoring'))
+    +'<div class="v6-strategies">'+voteButtons+'</div>'+errors())
     +companion+seqNext(1);
 }
 function reference(info,forGroup=false){
@@ -1067,19 +1104,19 @@ function pairForm(prefix,answers){
   return tabs(labels,answerIndex,'answer-tab','题目')
     +'<h2 class="question-title">'+q.title+'</h2><aside class="thinking-tip" aria-label="思考提示">'
     +'<strong>思考提示</strong><p>'+q.help+'</p>'+payoffGuide()+'</aside>'
-    +textBox(field,prefix==='own'?'我的回答':'小组共同答案','',stored||'',450)
+    +textBox(field,prefix==='own'?'我的回答':'小组共同答案',prefix==='group'?'带上你的卡':'',stored||'',450)
     +learningPetHint(prefix);
 }
 function aiHint(){
   const hints=[
     '先在草稿里写一个判断，或者说明你卡在比较哪两种选择。复制后，AI 会先帮你找一个可以自己验证的下一步。',
-    '固定其他队的选择，列出本队改选前后两种情形，再数一遍拼单队数。',
+    '固定其他队的选择，列出本队改选前后两种情形，再数一遍选加 6 分的组数。',
     '全班分数更高只说明大家合起来收益更高。要检验稳定，还要问一队能否在其他队不动时多得分。'
   ];
   const example=answerIndex===0?'我认为……。本队留下得……，改选得……。':'……的总分更高。我建议……，这样各队就能……。';
   return disclosure('作答提示与 AI 引导','<p class="v6-quote">'+example+'</p>'
     +tabs(['问 AI','比较收益','检验稳定'],hintIndex,'hint-tab','提示类型')+'<p>'+hints[hintIndex]+'</p>'
-    +(hintIndex===0?textBox('aiBlock','我想弄清的步骤（可填写）','如：我不确定这时候共有几队拼单','',130)+btn('复制带上下文的 AI 引导词','copy-ai','outline'):''),'own-hints',localForm.hintOpen);
+    +(hintIndex===0?textBox('aiBlock','我想弄清的步骤（可填写）','如：我不确定这时有几个小组选加 6 分','',130)+btn('复制带上下文的 AI 引导词','copy-ai','outline'):''),'own-hints',localForm.hintOpen);
 }
 function independentPage(info){
   return stageHeading(2,'阅读题目并回答')
@@ -1098,15 +1135,15 @@ function reviewWidget(info){
   const old=info.ownReviews.find(rev=>rev.target===target.id);
   return '<div class="v6-peer-grid">'+others.map(p=>actionButton(selfCheck?'我的初答':esc(p.name), 'peer',p.id,p.id===target.id)).join('')+'</div>'
     +tabs(['理解题','思辨题'],q,'review-q',selfCheck?'我的答案':'组员答案')
-    +'<h3>'+C.questions[q].title+'</h3><blockquote class="v6-quote">'+esc(target.answers[q])+'</blockquote>'
+    +'<h3>'+C.questions[q].title+'</h3><blockquote class="v6-quote">'+userText(target.answers[q])+'</blockquote>'
     +'<label class="v6-field">依据清楚吗？<select class="field" data-form="score"><option value="">先选一个等级</option>'
-    +[[1,'1 · 有判断，缺少依据'],[2,'2 · 有理由，可以再核对金额'],[3,'3 · 判断和金额依据都清楚']].map(([id,label])=>
+    +[[1,'1 · 有判断，缺少依据'],[2,'2 · 有理由，可以再核对分数'],[3,'3 · 判断与分数依据都清楚']].map(([id,label])=>
       '<option value="'+id+'" '+(Number(localForm.score??old?.score)===id?'selected':'')+'>'+label+'</option>').join('')+'</select></label>'
-    +textBox('review-'+target.id+'-'+q,selfCheck?'给自己的答案写一条改进建议':'给队友一条具体建议','如：可以补上改选后的金额',old?.q===q?old.note:'',300)
+    +textBox('review-'+target.id+'-'+q,selfCheck?'给自己的答案写一条改进建议':'给队友一条具体建议','如：可以补上改选后的分数',old?.q===q?old.note:'',300)
     +(!selfCheck?learningPetHint('review',q):'')
     +btn(selfCheck?'保存自检':old?'更新这条互评':'提交互评','review','primary',dataAttr('value',target.id))
     +(info.receivedReviews.length?disclosure('我收到的建议（'+info.receivedReviews.length+'）',
-      info.receivedReviews.map(r=>'<p><strong>'+esc(r.name)+'</strong> · '+C.questions[r.q].name+' · '+r.score+' 分</p><blockquote class="v6-quote">'+esc(r.note)+'</blockquote>').join(''),'received-reviews'):'');
+      info.receivedReviews.map(r=>'<p><strong>'+esc(r.name)+'</strong> · '+C.questions[r.q].name+' · '+r.score+' 分</p><blockquote class="v6-quote">'+userText(r.note)+'</blockquote>').join(''),'received-reviews'):'');
 }
 function roleWidget(info){
   if(!info?.peers)return statusCard('等待班级同步');
@@ -1123,7 +1160,7 @@ function roleWidget(info){
 function groupWidget(info){
   if(!info?.me)return statusCard('等待小组同步');
   const shared=info.group;
-  const both=C.questions.map((q,i)=>'<article><h3>'+q.name+'</h3><p>'+q.title+'</p>'+(shared?'<blockquote class="v6-quote">'+esc(shared.answers[i])+'</blockquote>':'')+'</article>').join('');
+  const both=C.questions.map((q,i)=>'<article><h3>'+q.name+'</h3><p>'+q.title+'</p>'+(shared?'<blockquote class="v6-quote">'+userText(shared.answers[i])+'</blockquote>':'')+'</article>').join('');
   if(info.me.role!=='scribe')return (shared?'':statusCard('等待记录员提交'))+both+(shared?'<p class="action-note">记录员 '+esc(shared.by)+'</p>':'')
     ;
   const prerequisite=!info.ownReviews.length?(info.peers.length===1?'保存前，先完成自检。':'保存前，先完成一次互评。'):info.peers.some(peer=>!peer.role)?'保存前，请全组完成分工。':'';
@@ -1133,9 +1170,12 @@ function groupWidget(info){
 }
 function discussionPage(info){
   const tabsList=[info?.peers.length===1?'自检初答':'互评初答','选择角色','小组共答'];
+  const samples=groupTab===0?disclosure('互评示例',
+    '<h3>示例·小岚</h3><p>两个组选加 6 分，各得 0 分。其他小组不变，第一组改选加 2 分，得分从 0 变成 2。因此，原来的结果不是纳什均衡。</p>'
+    +'<h3>示例·阿沐</h3><p>原来有两个组选加 6 分。第一组改选后拿到 2 分，也让第二组成为唯一选加 6 分的小组，拿到 6 分。</p>','review-samples'):'';
   return stageHeading(3,'一起检查两道题')
     +tabs(tabsList,groupTab,'group-tab','讨论步骤')
-    +panel('',[reviewWidget,roleWidget,groupWidget][groupTab](info)+errors()+successLine())
+    +panel('',[reviewWidget,roleWidget,groupWidget][groupTab](info)+errors()+successLine()+samples)
     +(groupTab<2?'<div class="v6-actions">'+btn(groupTab===0?'去选择角色':'去小组共答','group-tab','outline',dataAttr('value',groupTab+1))+'</div>':'')
     +seqNext(3)+reference(info,true);
 }
@@ -1145,7 +1185,7 @@ function feedRows(posts,me,action,kind){
     const mine=(post.author||post.id)===me?.id;
     const label=post.liked?'已点赞':mine?'我的'+kind:'点赞';
     return '<article class="v6-post"><div class="between"><strong>'+esc(post.name)+'</strong>'
-      +(C.questions[post.q]?'<span class="small">'+C.questions[post.q].name+'</span>':'')+'</div><p>'+esc(post.text)+'</p>'
+      +(C.questions[post.q]?'<span class="small">'+C.questions[post.q].name+'</span>':'')+'</div><p>'+userText(post.text)+'</p>'
       +btn(label+' · '+post.count,action,'outline',dataAttr('value',post.id)+' '+(mine||post.liked?'disabled':''))+'</article>';
   }).join('')+'</div>';
 }
@@ -1159,9 +1199,9 @@ function exchangePage(info){
   if(exchangeTab===2){
     return stageHeading(4,'应用检验')+phaseTabs+panel('','<h2 class="question-title">'+C.quiz.title+'</h2>'
       +payoffGuide()+'<div class="v6-quiz" role="group" aria-label="任选一项">'+C.quiz.options.map(([id,text])=>actionButton(text,'quiz',id,me.quizChoice===id)).join('')+'</div>'
-      +(me.quizChoice===C.quiz.correct?statusCard('判断正确','丙单独改成拼单，返现从 3 元升到 5 元。')
+      +(me.quizChoice===C.quiz.correct?statusCard('判断正确','单独改选加 6 分的组会从 2 分升到 6 分。')
         +disclosure('查看解析','<p>'+C.quiz.explain+'</p>','quiz-explanation')
-        :me.quizChoice?statusCard('答错可以重试','固定其他四队，再比丙改选前后的返现。'):'')
+        :me.quizChoice?statusCard('答错可以重试','固定其他四组，再比较单独改选前后的得分。'):'')
       +errors())+seqNext(4);
   }
   const speak=me.selected
@@ -1253,13 +1293,13 @@ function houseView(){
 function classView(){
   const info=currentInfo();
   if(!info||info.phase==='lobby')return teamView();
-  const stage=[guidePage,roundPage,independentPage,discussionPage,exchangePage,reflectionPage,summaryPage][s.stage]||guidePage;
+  const stage=[guidePage,roundPage,demoSeen||s.completed[2]?independentPage:judgmentDemo,discussionPage,exchangePage,reflectionPage,summaryPage][s.stage]||guidePage;
   const teamLabel=info?.peers?.length?'我的小组 · '+info.peers.length+' 人':'我的小组';
   const menu='<div class="v6-stage"><div class="between"><span>'+esc(s.teamName||'未分组')+'</span>'
     +'<div class="v6-actions">'+btn(teamLabel,'nav','outline team-link',dataAttr('value','team'))
     +btn('课堂进度','stage-menu','ghost','aria-expanded="'+lessonMenu+'"')+'</div></div>'
     +(syncMessage&&s.mode==='class'?'<p class="small" role="status">'+esc(syncMessage)+'</p>':'')
-    +(lessonMenu?'<div class="v6-tabs" aria-label="课堂阶段">'+stageTitles.map((title,i)=>actionButton(title,'stage',i,s.stage===i,i>s.maxUnlocked)).join('')+'</div>':'')+'</div>';
+    +(lessonMenu?'<div class="v6-tabs" aria-label="课堂阶段">'+stageTitles.map((title,i)=>actionButton(title,'stage',i,s.stage===i,i>s.maxUnlocked||!stageAvailable(i))).join('')+'</div>':'')+'</div>';
   return menu+'<div class="v6-lesson-grid '+(s.stage===0||s.stage===6?'lesson-alone':'')+'"><section class="v6-main-task">'+stage(info)+'</section>'
     +(s.stage>0&&s.stage<6?'<aside class="v6-pet-column" aria-label="宠物状态">'+petCard()+'</aside>':'')+'</div>';
 }
@@ -1299,7 +1339,7 @@ function teamView(){
   const messages=info.teamMessages;
   const chat=team?panel('组内留言',''
     +'<div class="team-chat" aria-label="最近留言">'+(messages.length?messages.slice(-12).map(msg=>
-      '<article><strong>'+esc(msg.name)+'</strong><p>'+esc(msg.text)+'</p></article>').join(''):'<p class="v63-empty">还没有留言。</p>')+'</div>'
+      '<article><strong>'+esc(msg.name)+'</strong><p>'+userText(msg.text)+'</p></article>').join(''):'<p class="v63-empty">还没有留言。</p>')+'</div>'
     +textBox('team-chat-'+team.id,'写给队友','','',180)+'<div class="v6-actions">'+btn('发送给小组','team-chat','outline')
     +'<span class="action-note">'+'仅同组可见'+'</span></div>'
     +(teamNoticeInChat?errors()+successLine():'')):'';
@@ -1309,10 +1349,9 @@ function teamView(){
 function teacherGuide(){
   return panel('教学安排',lessonPlan(true))
     +disclosure('教学参考与讲解要点',definition()+plainDefinition()+rulesCard()
-    +'<h3>理解题参考</h3><p>五队都单独下单时，每队拿 3 元。其他四队保持不变，甲单独改拼单会落单，只拿 1 元。逐队检查结果相同，因此全都单独下单是纳什均衡。</p>'
-    +'<h3>思辨题参考</h3><p>五队都拼单时，每队拿 5 元。任一队单独改成单独下单只得 3 元，因此全都拼单也是纳什均衡。两种结果的总返现分别为 25 元与 15 元。</p>'
-    +'<p>可请班长牵头，让甲、乙当众约定一起拼单，其余队知道已有两队拼单后，加入就可拿 5 元。还可以约定失约的小队下次失去结对机会，增强公开承诺的可信度。返现规则维持原样。</p>'
-    +'<p>先请一位同学指出改选队伍，再请另一位核对金额。</p>','teaching-reference');
+    +'<h3>理解题参考</h3><p>原得分是 0、0、2、2、2。第一组单独改选后，五组得分是 2、6、2、2、2。第一组多得 2 分，原结果不是纳什均衡。</p>'
+    +'<h3>思辨题参考</h3><p>三个组选加 6 分时，各得 0 分，另两组各得 2 分。只改一组时，改选组得 2 分，剩余两组仍为 0 分。两组一起改选后，唯一选加 6 分的小组得 6 分，其余四组各得 2 分。一个小组单独改选就能多得 2 分，所以原结果不是纳什均衡。</p>'
+    +'<p>恰有一组选加 6 分的结果是纳什均衡。该组改选会从 6 分降到 2 分，任何其他组改选都会从 2 分降到 0 分。</p>','teaching-reference');
 }
 function teacherGate(){
   const login=serverReady===true
@@ -1359,9 +1398,11 @@ function teacherControl(info){
         +'<option value="on" '+(botsOn?'selected':'')+'>开启 · 小组不足 3 人时补员</option></select></label>':'';
     ballot=(!playerCount?'<p>等待学生入课。</p>':'<p>'+info.readiness.ungrouped+' 人未分组 · '
       +info.readiness.pending+' 组待确认</p>')+botSetting
-      +(botsOn?'<label class="v6-field">陪练小队的选法<select class="field" data-form="botChoice"><option value="solo">单独下单</option><option value="joint" '
-        +(localForm.botChoice==='joint'?'selected':'')+'>拼单</option></select></label>':'')
-      +btn('开放投票','teacher-open','primary',info.readyToOpen?'':'disabled');
+      +(botsOn?'<label class="v6-field">陪练小队的选法<select class="field" data-form="botChoice"><option value="solo">加 2 分</option><option value="joint" '
+        +(localForm.botChoice==='joint'?'selected':'')+'>加 6 分</option></select></label>':'')
+      +btn('开始导学','teacher-open','primary',info.readyToOpen?'':'disabled');
+  }else if(info.lessonStage===0){
+    ballot=statusCard('导学已开放','同学可自行阅读三页导学。');
   }else if(info.phase==='voting'){
     ballot='<p class="concept-key">'+votes+' / '+playerCount+' 人已投票</p>'
       +'<p>'+'真人投齐后自动结算。'+'</p>'
@@ -1373,7 +1414,12 @@ function teacherControl(info){
       ?'<div class="v6-actions">'+btn('随机抽选一位','teacher-draw','primary')+'</div><div class="v6-roster">'
         +hands.map(m=>'<div class="between"><span>'+esc(m.name)+' · '+esc(namedTeam(info.teams,m.team))+'</span>'+btn('选 '+esc(m.name)+' 发言','teacher-select','outline',dataAttr('value',m.id))+'</div>').join('')+'</div>'
       :'<p>当前没有同学举手。</p>')+(chosen.length?'<p class="small">已点名：'+chosen.map(m=>esc(m.name)).join('、')+'</p>':'')+successLine()):'';
-  return base+panel('策略回合',ballot+errors(true))+handList;
+  const next=info.lessonStage+1;
+  const progress=info.phase==='lobby'?'':panel('课堂进度',
+    '<p>当前开放：'+stageTitles[info.lessonStage]+'</p>'
+    +(next<stageTitles.length?btn('开放下一阶段 · '+stageTitles[next],'teacher-advance','primary',
+      dataAttr('value',next)+(next===2&&info.phase!=='settled'?' disabled':'')):'<p>全部阶段已开放。</p>'));
+  return base+progress+panel('策略回合',ballot+errors(true))+handList;
 }
 function metricTiles(metrics){
   const entries=[['完成分组','grouped'],['完成投票','voted'],['提交两题初答','answered'],['完成互评','reviewed'],
@@ -1426,7 +1472,8 @@ function render(){
   const restore=active?.tagName==='BUTTON'&&app.contains?.(active)?active.dataset:null;
   const body=({teacher:teacherView,'teacher-auth':teacherGate}[view])?.()||(!s.joined?welcome():('<div class="layout v6-layout">'+side()
     +'<main class="main v6-main">'+({class:classView,house:houseView,record:recordView,team:teamView}[view]||classView)()+'</main></div>'+mobileNav()));
-  app.innerHTML='<div class="wrap v6-wrap">'+header()+body+'</div>';
+  app.innerHTML=localized('<div class="wrap v6-wrap">'+header()+body+'</div>');
+  if(document.documentElement)document.documentElement.lang=language==='en'?'en':'zh-CN';
   needsRender=false;
   for(const detail of app.querySelectorAll?.('details[data-disclosure]')||[]){
     if(priorDetails.has(detail.dataset.disclosure))detail.open=priorDetails.get(detail.dataset.disclosure);
@@ -1441,7 +1488,7 @@ function render(){
 }
 function openModal(title,html){
   modalKind=title;
-  $('#modal').innerHTML='<div class="modal" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><div class="modal-inner v6-modal"><div class="between"><h2>'+esc(title)+'</h2>'+btn('关闭','closemodal','outline')+'</div>'+html+'</div></div>';
+  $('#modal').innerHTML=localized('<div class="modal" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><div class="modal-inner v6-modal"><div class="between"><h2>'+esc(title)+'</h2>'+btn('关闭窗口','closemodal','outline')+'</div>'+html+'</div></div>');
   document.body.classList.add('no-scroll');
   $('#modal button')?.focus();
   art();
@@ -1467,7 +1514,7 @@ function viewSelect(target){
 }
 function setStage(n){
   const info=currentInfo();
-  if(!info||info.phase==='lobby'||!Number.isInteger(n)||n<0||n>s.maxUnlocked||n>6)return;
+  if(!info||info.phase==='lobby'||!stageAvailable(n)||!Number.isInteger(n)||n<0||n>s.maxUnlocked||n>6)return;
   if(n===s.stage){lessonMenu=false;render();return;}
   if((n===3||n===5)&&!s.decay[n]&&s.growth>=2){s.decay[n]=true;s.sat=Math.max(0,s.sat-1);}
   s.stage=n;stageAt=Date.now();lastInput=Date.now();reminderText='';
@@ -1692,7 +1739,6 @@ async function join(){
 function doCommerce(a,v){
   const g=good(v);
   if(a==='quickfeed'){
-    if(s.stage===2)return '我陪你安静想一会儿～先写自己的判断，再用返现金额给它找个理由吧！';
   if(s.sat===3)return notify('小伙伴已经吃饱啦。');
     if(s.coins<2)return notify('还需要 2 金币。参与课堂后可以来买食物。');
     s.coins-=2;s.sat=Math.min(3,s.sat+2);ledger('购买食物并喂养',-2);
@@ -1728,16 +1774,23 @@ function aiPrompt(){
     reportError('先在当前问题下写一句试着比较的理由，或在提示区具体记录卡点。');render();return;
   }
   const result=currentInfo()?.result;
-  const summary=result?'这一轮共有 '+result.teams.filter(t=>t.choice).length+' 队形成有效策略，'+result.jointCount+' 队选择拼单，返现合计 '+result.total+'。':'';
+  const summary=result?'这一轮共有 '+result.teams.filter(t=>t.choice).length+' 队形成有效策略，'+result.jointCount+' 组选加 6 分，加分合计 '+result.total+'。':'';
   const prompt=[
     '你是本科博弈论助教，请用苏格拉底式提问帮助我完成课堂个人思考。',
-    '游戏规则：单独下单固定 3 元；拼单至少两队选择时，每队得 5 元，只有一队拼单时该队得 1 元。'+summary,
+    '游戏规则：加 2 分固定得 2 分。仅一组选加 6 分时得 6 分，两组或以上选加 6 分时这些组各得 0 分。'+summary,
     '当前问题：'+q.title+' '+q.help,
     '我的尝试：'+(initial||'我还在形成判断。')+' 我的卡点：'+(blocked||'请从我的尝试定位。'),
     '如果需要引用定义，请核对 Nash（1950，doi:10.1073/pnas.36.1.48）或高校博弈论课程，给出一个可核验的链接，说明来源支持的是哪一步。',
-    '比较时固定其他队的选择，核对改变前后的拼单队数和收益。区分是否有人愿意独自改变、全班总收益高低。请只指出我值得复查的一步，并问一个能让我拿收益证据回答的问题。保留最终判断给我，等我回答后再推进。'
+    '比较时固定其他队的选择，核对改变前后的选加 6 分的组数和收益。区分是否有人愿意独自改变、全班总收益高低。请只指出我值得复查的一步，并问一个能让我拿分数依据回答的问题。保留最终判断给我，等我回答后再推进。'
   ].join('\n');
-  void copyText(prompt);
+  const englishPrompt=[
+    'Act as an undergraduate game theory tutor. Guide me with questions and leave the final judgment to me.',
+    'Scoring: 2 always pays 2. A group choosing 6 gets 6 if it is alone and 0 if at least two groups choose 6.',
+    translate(q.title)+' '+translate(q.help),
+    'My attempt: '+initial+'\nWhere I am stuck: '+blocked,
+    'Keep other groups’ choices fixed. Help me check one step using the scores before and after a unilateral change.'
+  ].join('\n');
+  void copyText(language==='en'?englishPrompt:prompt);
 }
 async function saveVisibleAnswer(name,info){
   const personal=name==='answer', q=answerIndex;
@@ -1779,6 +1832,7 @@ async function action(el){
   teamNoticeInChat=a==='team-chat';
   const info=currentInfo();
   switch(a){
+    case 'language':language=language==='en'?'zh':'en';localStorage.setItem('thinkbuddy-language',language);render();break;
     case 'teacher':
       if(teacherVerified)viewSelect('teacher');
       else if(teacherAccessToken){viewSelect('teacher-auth');await teacherGateAction();}
@@ -1804,8 +1858,8 @@ async function action(el){
     case 'random':pick=PETS[Math.floor(Math.random()*PETS.length)].id;render();break;
     case 'join':await join();break;
     case 'guide-back':s.guide=Math.max(0,s.guide-1);persist();render();window.scrollTo({top:0});break;
-    case 'guide-next':s.guide=Math.min(3,s.guide+1);persist();render();window.scrollTo({top:0});break;
-    case 'guide-complete':if(info&&info.phase!=='lobby'&&s.guide===3){completeStage(0);setStage(1);}break;
+    case 'guide-next':s.guide=Math.min(2,s.guide+1);persist();render();window.scrollTo({top:0});break;
+    case 'guide-complete':if(info&&info.phase!=='lobby'&&s.guide>=2&&stageAvailable(1)){completeStage(0);setStage(1);}break;
     case 'stage-menu':lessonMenu=!lessonMenu;render();break;
     case 'stage':setStage(Number(v));break;
     case 'step-back':setStage(s.stage-1);break;
@@ -1815,6 +1869,8 @@ async function action(el){
     case 'round-read':
       if(info?.result&&(info.me.vote||info.me.catchup)){s.resultSeen=true;applyState(info);persist();render();}
       break;
+    case 'demo-reveal':demoOpen=true;render();break;
+    case 'demo-next':if(demoOpen){demoSeen=true;render();window.scrollTo({top:0});}break;
     case 'reference':referenceIndex=Number(v);localForm.referenceOpen=true;render();break;
     case 'hint-tab':hintIndex=Number(v);localForm.hintOpen=true;render();break;
     case 'copy-ai':aiPrompt();break;
@@ -1874,6 +1930,7 @@ async function action(el){
     case 'teacher-create':await teacherAction('create',{title:localForm.classTitle});break;
     case 'teacher-resume':await teacherAction('teacher-resume');break;
     case 'teacher-open':await teacherAction('open',{botChoice:localForm.botChoice,bots:localForm.botMode==='on'});break;
+    case 'teacher-advance':await teacherAction('advance',{stage:Number(v)});break;
     case 'teacher-settle':await teacherAction('settle');break;
     case 'teacher-select':
     case 'teacher-draw':{
@@ -1925,9 +1982,9 @@ setInterval(()=>{
   if(!s.joined||!s.reminders||view!=='class'||s.growth<2||s.reminderCount>=2||s.reminded.includes(s.stage)
     ||![2,5].includes(s.stage)||s.completed[s.stage]||activelyEditing()||Date.now()-stageAt<90000||Date.now()-lastInput<30000)return;
   s.reminderCount++;s.reminded.push(s.stage);
-  reminderText=s.stage===2?'悄悄写一句你自己的判断吧～再用改选前后的返现查一查，我陪你想！'
+  reminderText=s.stage===2?'悄悄写一句你自己的判断吧～再用改选前后的得分查一查，我陪你想！'
     :'写下一件能讲清楚的事，给我攒点口粮钱吧。';
-  document.querySelectorAll('[data-pet-speech]').forEach(bubble=>{bubble.textContent=reminderText;});
+  document.querySelectorAll('[data-pet-speech]').forEach(bubble=>{bubble.textContent=translate(reminderText);});
   persist();
 },1000);
 // END CLASSROOM INTERFACE

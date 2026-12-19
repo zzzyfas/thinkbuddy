@@ -3,7 +3,7 @@ const KEY='thinkbuddy-student-v6', TKEY='thinkbuddy-teacher-v6';
 const entryQuery=new URLSearchParams(location.search);
 const invitedCode=(entryQuery.get('class')||'').trim().toUpperCase();
 const hasInvite=/^[A-F0-9]{8}$/.test(invitedCode);
-const stageTitles=['课堂导学','情境体验','个人思考','小组讨论','课堂交流','学习感悟','学习总结'];
+const stageTitles=['课堂导学','加分策略回合','独立思考','小组讨论','课堂交流','学习感悟','学习总结'];
 const learnerDefault={joined:false,nickname:'',petName:'',pet:'dragon',teamName:'',teamCode:'',
   coins:0,sat:1,growth:0,lessonXp:0,owned:['bow','leaf'],equip:{head:null,neck:null,face:null},skin:'default',
   inventory:{berry:0,bento:0},earned:{},completed:{},maxUnlocked:0,stage:0,guide:0,resultSeen:false,
@@ -31,6 +31,7 @@ if(s.mode!=='class'||(s.joined&&!s.online)){
 let t=load(TKEY,teacherDefault);
 let view=s.joined?'class':'welcome', pick=s.pet, toastTimer, reaction=false, modalKind='';
 let teacherSession, teacherAccessToken='', teacherVerified=false, teacherData=null, studentData=null, teacherPanel='control';
+let demoOpen=false,demoSeen=false;
 let referenceIndex=0,hintIndex=0,answerIndex=0,groupTab=0,exchangeTab=0;
 let lastError='',teacherError='',localForm={nickname:s.nickname,petName:s.petName,code:hasInvite?invitedCode:''},busy=false,polling=false,syncMessage='';
 let serverReady=location.protocol==='file:'?false:null,serverReason='',stageAt=Date.now(),lastInput=Date.now(),lessonMenu=false,reminderText='';
@@ -43,12 +44,39 @@ try{
 }catch{}
 const $=q=>document.querySelector(q);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let language=localStorage.getItem('thinkbuddy-language')==='en'?'en':'zh';
+const englishPattern=new RegExp(Object.keys(english).sort((a,b)=>b.length-a.length)
+  .map(key=>key.replace(/[.*+?^$${}()|[\]\\]/g,'\\$&')).join('|'),'g');
+function translate(text){
+  if(language!=='en')return text;
+  return text.replace(/([0-9]+) 组(?=$| ·)/g,'Group $1')
+    .replace(englishPattern,(key,offset)=>{
+      const left=/[0-9A-Za-z]/.test(text[offset-1]||'')?' ':'';
+      const right=/[0-9A-Za-z]/.test(text[offset+key.length]||'')?' ':'';
+      return left+english[key]+right;
+    });
+}
+const userText=value=>'<span translate="no">'+esc(value)+'</span>';
+function localized(markup){
+  if(language!=='en')return markup;
+  return markup.replace(/<textarea\b[^>]*>[\s\S]*?<\/textarea>|<span translate="no">[\s\S]*?<\/span>|<[^>]+>|[^<]+/g,part=>{
+    if(part.startsWith('<textarea')||part.startsWith('<span translate="no">')){
+      if(part.startsWith('<span'))return part;
+      const end=part.indexOf('>');
+      return attributes(part.slice(0,end+1))+part.slice(end+1);
+    }
+    return part.startsWith('<')?attributes(part):translate(part);
+  });
+  function attributes(tag){
+    return tag.replace(/((?:aria-label|placeholder|title)=")([^"]*)"/g,(_,start,value)=>start+translate(value)+'"');
+  }
+}
 const petDef=id=>PETS.find(p=>p.id===id)||PETS[0];
 const good=id=>GOODS.find(g=>g.id===id);
 const has=id=>s.owned.includes(id);
 
 const nextText=['完成导学，进入游戏','进入个人思考','进入小组讨论','进入课堂交流','进入学习感悟','查看学习总结'];
-const guideTitles=['认识左栏的三个功能','什么是纳什均衡？','怎样判断一个结果是不是均衡？','今天怎样学？'];
+const guideTitles=['认识左栏的三个功能','什么是纳什均衡？','今天怎样学？'];
 function dataAttr(name,value){return 'data-'+name+'="'+esc(value)+'"';}
 function actionButton(label,action,value,chosen=false,disabled=false){
   return btn(label,action,'outline'+(chosen?' sel':''),dataAttr('value',value)+' aria-pressed="'+chosen+'" '+(disabled?'disabled':''));
@@ -89,10 +117,10 @@ function successLine(){
 function learningPetHint(step,q=answerIndex){
   if(!s.reminders)return '';
   const lines={
-    own:['我帮你记账！改选前后各返几元呀？','我想凑个团～大家怎么约好一起拼呢？'],
-    group:['你算出的金额也写上吧，我来当小账本！','你们的办法能让哪个小队也想加入呀？'],
-    review:['给队友递个小提示吧！哪一步还可以补一补？'],
-    post:['试着用收益数字或例子，支持你的判断。'],
+    own:['改选前后各得几分？我陪你一起算。','想一个办法，让五个小组都能拿到加分。'],
+    group:['给大家的判断补一条分数依据。','你们的分析能帮哪个小组改变选择？'],
+    review:['挑一处能帮队友补全理由的地方。'],
+    post:['用一个分数或例子支持你的判断。'],
     reflection:['我竖起耳朵啦！说一件你今天想通的事吧～']
   };
   const reward={own:'保存两题 +4 金币',group:'完成共答 +1 金币',review:'完成互评 +4 金币',
@@ -104,8 +132,10 @@ function shortField(name,label,placeholder,opts={}){
   const value=opts.secret?'':localForm[name]||'';
   return '<label class="v6-field">'+label+'<input class="field" data-form="'+name+'"'+(opts.numeric?' inputmode="numeric" pattern="[0-9]{4}"':'')+' type="'+(opts.secret?'password':'text')+'" autocomplete="'+(opts.secret?'current-password':'off')+'" maxlength="'+(opts.max||40)+'" placeholder="'+esc(placeholder)+'" value="'+esc(value)+'"></label>';
 }
+function stageAvailable(n){return n<=(currentInfo()?.lessonStage??-1);}
+function waitForTeacher(){return '<p role="status" class="action-note">等老师开放下一阶段</p>';}
 function seqNext(i,relabel=''){
-  return '<div class="v6-actions lesson-actions">'+(s.completed[i]&&i<6?btn(relabel||nextText[i],'step-next'):'')
+  return '<div class="v6-actions lesson-actions">'+(s.completed[i]&&i<6?(stageAvailable(i+1)?btn(relabel||nextText[i],'step-next'):waitForTeacher()):'')
     +(i>0?btn('上一阶段','step-back','ghost'):'')+'</div>';
 }
 function roundOutcome(){
@@ -115,15 +145,15 @@ function roundOutcome(){
 function petLine(){
   const outcome=roundOutcome();
   if(outcome){
-    if(outcome==='win')return '好耶，拼成啦！5 元返现，我都想蹦起来了！';
-    if(outcome==='draw')return '嘿嘿，3 元稳稳到手。换个选法又会怎样呀？';
-    if(outcome==='loss')return '呜，这回落单啦，拿到 1 元。下次我们先找个拼单搭子！';
+    if(outcome==='win')return '好耶！只有我们组选了加 6 分，6 分到手啦！';
+    if(outcome==='draw')return '嘿嘿，稳拿 2 分！换个选法又会怎样呀？';
+    if(outcome==='loss')return '唔，这轮有不止一组想加 6 分。换个选法会怎样呀？';
   }
   if(s.growth<2)return s.growth===0?'咚咚，我在蛋壳里！等你投完票就来见你～':'蛋壳松动啦！出结果我就钻出来～';
   if(s.sat<=1)return '咕噜咕噜，肚子空空，想吃点东西啦～认真写下你的想法，给我攒点口粮钱吧！';
   const participation=Object.keys(s.earned).filter(key=>/:(answer|review|group|reflect)$/.test(key)).length;
   if(s.growth>=3&&participation>=2)return '你每认真想一步，我就长大一点。看，我又长高啦～';
-  if(s.stage===2)return '我陪你安静想一会儿～先写自己的判断，再用返现金额给它找个理由吧！';
+  if(s.stage===2)return '我陪你安静想一会儿～先写自己的判断，再用得分给它找个理由吧！';
   if(s.sat===3)return '嗝，吃饱啦！下一题也一起想吧～';
   return '钻出来啦！刚才你为什么这么选？悄悄告诉我吧～';
 }
@@ -148,6 +178,7 @@ function petCard(){
 function header(){
   const teacherViewOpen=['teacher','teacher-auth'].includes(view);
   return '<header class="top v6-top"><div class="brand"><span class="logo">'+pcanvas('logo')+'</span>思伴 <span class="release">v'+C.version+'</span></div><div class="top-actions">'
+    +btn(language==='en'?'中文':'English','language','outline','lang="'+(language==='en'?'zh-CN':'en')+'"')
     +(s.joined&&!teacherViewOpen?btn('看宠物 · '+s.coins+' 金币','show-pet','outline'):'')
     +btn(teacherViewOpen?'返回学生端':'教师端',teacherViewOpen?'student':'teacher','ghost')+'</div></header>';
 }
@@ -181,52 +212,63 @@ function definition(){
     +'<p class="small">s₋ᵢ* 表示其他参与者的策略，sᵢ 是本方能改选的任一策略。收益一样也满足条件。</p>'
     +'<p class="small">阅读 <a href="https://doi.org/10.1073/pnas.36.1.48" target="_blank" rel="noopener noreferrer">Nash（1950）</a> 与 <a href="https://ocw.mit.edu/courses/14-126-game-theory-spring-2016/" target="_blank" rel="noopener noreferrer">MIT 博弈论讲义</a></p>';
 }
-function plainDefinition(){
-  return '<ol class="lesson-list"><li>固定其他四个小队的选法。</li><li>只让一个小队改选，比较它改选前后拿到的钱。</li><li>逐一检查五个小队。只要有一队改选可以多拿钱，当前结果就没有达到均衡。每一队都不能多拿钱，结果就是纳什均衡。</li></ol>';
-}
+const gameIntro = "这是一个可以加平时分的互动小游戏，大家可以点击按钮选择为自己的小组加2分或者加6分，结算规则为：选“加 2 分”的小组，不管其他小组怎么选，都加 2 分；选“加 6 分”的小组，恰好只有 1 个小组选“加 6 分”时，这个小组加 6 分，其余四个小组各加 2 分。";
+const nashDefinition = ["纳什均衡是博弈论中的一个核心概念：在一个博弈中，如果每个参与者都选择了自己的策略，并且没有任何人能在其他人策略不变的情况下，通过单独改变自己的策略而获得更高收益，那么这个策略组合就是一个纳什均衡。", "在一个局面里，每个参与者都选好了自己的策略；给定其他人的策略，每个人当前的策略都是对自己最有利的回应，换成别的不会更好，这个策略组合就叫纯策略纳什均衡。", "别人都不变时，我“不换”得到的 ≥ 我“换一种做法”得到的。每个人都满足这一点，就达到均衡（一样多也算）。"];
+const testDefinition = "固定其他小组的选择，看有没有一个小组能靠自己改选多得分。只要有一个小组能多得分，这个结果就不是纳什均衡。如果每个小组单独改选都无法多得分，这个结果就是纳什均衡。";
+function plainDefinition(){return '<p>'+testDefinition+'</p>';}
 function guidePage(){
-  const heading=s.guide===0?'<span class="tour-desktop"><i aria-hidden="true"></i>认识左栏的三个功能</span><span class="tour-mobile"><i aria-hidden="true"></i>认识底栏的三个功能</span>':guideTitles[s.guide];
+  const page=Math.min(2,s.guide);
+  const heading=page===0?'<span class="tour-desktop">认识左栏的三个功能</span><span class="tour-mobile">认识底栏的三个功能</span>':guideTitles[page];
   const pages=[
     '<div class="v6-tour"><article><strong>课堂</strong><p>学概念、玩一局、写判断。</p></article><article><strong>宠物小屋</strong><p>买吃的、给宠物换装。</p></article><article><strong>思考记录</strong><p>回看初答、共答和收获。</p></article></div>',
-    '<p class="concept-key">纳什均衡是博弈论中的一个核心概念。在一个博弈中，如果每个参与者都选了自己的策略，且其他人策略不变时，任何人都不能靠单独改选获得更高收益，这个策略组合就是纳什均衡。</p>'
-      +'<h2>五个小队点外卖</h2><p>中午，你和班上的其他小队要各自点外卖。平台的返现活动有两种选法。</p>'+payoffGuide()+'<p>返现最多的小队获胜。</p>'+disclosure('查看正式定义和出处',definition(),'nash-definition'),
-    '<p>其他小队的选法固定时，如果谁也不能靠单独改选多拿现金，大家就都没有独自改选的动力。</p>'+plainDefinition(),
+    '<p class="concept-key">'+nashDefinition[0]+'</p><ol start="2" class="lesson-list">'+nashDefinition.slice(1).map(line=>'<li>'+line+'</li>').join('')+'</ol>',
     lessonPlan()
   ];
-  return '<div class="v6-heading"><div class="v6-kicker">导学 · '+(s.guide+1)+' / '+pages.length+'</div><h1>'+heading+'</h1></div>'
-    +panel('',pages[s.guide])
-    +'<div class="v6-actions lesson-actions">'+btn(s.guide<pages.length-1?'继续导学':'进入策略游戏',s.guide<pages.length-1?'guide-next':'guide-complete')
-    +(s.guide>0?btn('上一页','guide-back','ghost'):'')+'</div>';
+  return '<div class="v6-heading"><div class="v6-kicker">导学 · '+(page+1)+' / 3</div><h1>'+heading+'</h1></div>'
+    +panel('',pages[page])
+    +'<div class="v6-actions lesson-actions">'+(page<2?btn('继续导学','guide-next'):stageAvailable(1)?btn('进入加分游戏','guide-complete'):waitForTeacher())
+    +(page>0?btn('上一页','guide-back','ghost'):'')+'</div>';
 }
 function payoffGuide(){
-  return '<dl class="payoff-guide" aria-label="外卖返现"><div><dt>单独下单</dt><dd>固定 <strong>3 元</strong></dd></div>'
-    +'<div><dt>拼单</dt><dd>至少两个小队一起拼单，拼成的每队各拿 <strong>5 元</strong>。只有自己一个小队拼，拿 <strong>1 元</strong>。</dd></div></dl>';
+  return '<dl class="payoff-guide" aria-label="加分规则"><div><dt>加 2 分</dt><dd>固定 2 分</dd></div>'
+    +'<div><dt>加 6 分</dt><dd>只有 1 个小组选，得 6 分；2 个或以上小组选，得 0 分。</dd></div></dl>';
 }
-function rulesCard(){
-  return payoffGuide()+'<p>每人一票，队内多数决定策略，平票选单独下单。以 3 元为基准，5 元为胜，1 元为败。每 1 元兑换 1 金币。</p>';
-}
+function rulesCard(){return payoffGuide()+'<p>每人一票，队内多数决定策略，平票选加 2 分。</p>';}
 function resultsTable(result){
   if(!result)return '<p>策略回合结束后可看本班结果。</p>';
-  return '<div class="tablewrap v6-table"><table><thead><tr><th scope="col">小队</th><th scope="col">选法</th><th scope="col">返现金额</th></tr></thead><tbody>'
-    +result.teams.map(team=>'<tr><th scope="row">'+esc(team.name)+'</th><td>'+esc(C.choices[team.choice]||'未投票')+'<br><small>拼 '+team.joint+' · 不拼 '+team.solo+'</small></td><td>'+(team.choice?team.points+' 元':'—')+'</td></tr>').join('')
-    +'</tbody></table></div><p class="small">选拼单 '+result.jointCount+' 队 · 返现合计 '+result.total+' 元</p>';
+  const winners=result.teams.filter(team=>team.choice==='joint');
+  const lead=winners.length===1?statusCard('生效 · 只有 1 个小组选加 6 分',esc(winners[0].name)):'';
+  return lead+'<div class="tablewrap v6-table"><table><thead><tr><th scope="col">小组</th><th scope="col">选择</th><th scope="col">加分</th></tr></thead><tbody>'
+    +result.teams.map(team=>'<tr><th scope="row">'+esc(team.name)+'</th><td>'+esc(C.choices[team.choice]||'未投票')+'</td><td>'+(team.choice?team.points+' 分':'—')+'</td></tr>').join('')
+    +'</tbody></table></div><p class="small">选加 6 分：'+result.jointCount+' 组 · 加分合计 '+result.total+' 分</p>';
+}
+function judgmentDemo(){
+  const example='<h2>试一次</h2><p>五个小组分别选了 6、6、2、2、2。有两个小组选 6 分，所以这两个小组得 0 分，其他三个小组各得 2 分。</p>'
+    +'<p><strong>如果只有第一组改选 2 分，第一组实际会得几分？</strong></p>';
+  const rows=[['五组的选择','6、6、2、2、2','2、6、2、2、2'],['第一组的实际得分','0 分','2 分'],['五组的实际得分','0、0、2、2、2','2、6、2、2、2']];
+  const answer='<div class="tablewrap v6-table"><table><thead><tr><th></th><th scope="col">改选前</th><th scope="col">改选后</th></tr></thead><tbody>'
+    +rows.map(([label,before,after])=>'<tr><th scope="row">'+label+'</th><td>'+before+'</td><td>'+after+'</td></tr>').join('')
+    +'</tbody></table></div><p>改选之后，第二组是唯一选择加 6 分的小组，所以得 6 分。其余四组（包括第一组）各得 2 分。</p>'
+    +statusCard('第一组单独改选就能从 0 分变成 2 分，所以原来的结果不是纳什均衡。');
+  return stageHeading(2,'怎么判断一个结果是不是纳什均衡？')+panel('',plainDefinition()+example
+    +(demoOpen?answer+btn('开始独立思考','demo-next'):btn('查看改选结果','demo-reveal')))+seqNext(2);
 }
 function currentInfo(){return studentData;}
 function roundPage(info){
   const me=info?.me;
-  if(!info)return stageHeading(1,'五个小队点外卖')+statusCard('正在连接班级',esc(syncMessage))+btn('重试同步','sync','outline');
+  if(!info)return stageHeading(1,'小组加分游戏')+statusCard('正在连接班级',esc(syncMessage))+btn('重试同步','sync','outline');
   const companion='<aside class="pet-writing-hint round-pet" aria-label="课堂伙伴">'+petSpeech()+pcanvas('current','hint-pet outcome-'+roundOutcome())+'</aside>';
   if(!me?.team)return stageHeading(1,'先加入一个小组')+btn('去我的小组','nav','primary',dataAttr('value','team'))+seqNext(1);
   if(info.result){
-    const heading=stageHeading(1,'拼单结算');
+    const heading=stageHeading(1,'加分结算');
     const team=info.result.teams.find(x=>x.id===me.team);
     if(!team)return heading+statusCard('暂无本队结果','请回到「我的小组」确认入组状态。')+seqNext(1);
     const outcome=C.outcomes[team.key];
     const eligible=me.vote||me.catchup;
     const lead=eligible?statusCard(me.catchup?'补学完成':esc(outcome?.label||'本队已结算'),
-      me.catchup?'获得 1 点孵化经验。':team.points+' 元返现 · '+team.points+' 金币 · '+team.xp+' 点孵化经验')
+      me.catchup?'获得 1 点孵化经验。':team.points+' 分 · '+team.points+' 金币 · '+team.xp+' 点孵化经验')
       :statusCard('投票已结束','补答一题，即可孵化并继续。');
-    const catchup=payoffGuide()+'<label class="v6-field">如果只有你队拼单，你队返现几元？<input type="number" inputmode="numeric" class="field" data-form="catchup" value="'+esc(localForm.catchup||'')+'"></label>';
+    const catchup=payoffGuide()+'<label class="v6-field">只有本组选加 6 分，实际能加几分？<input type="number" inputmode="numeric" class="field" data-form="catchup" value="'+esc(localForm.catchup||'')+'"></label>';
     return heading+panel('',lead+(s.resultSeen?resultsTable(info.result):(!eligible?catchup:''))
       +errors()+(!eligible?btn('提交补学','catchup'):s.resultSeen?'':btn('查看结果，迎接宠物','round-read')))
       +companion+seqNext(1);
@@ -234,13 +276,11 @@ function roundPage(info){
   const count=info.enrolled;
   const disabled=info.phase!=='voting';
   const voteButtons=Object.entries(C.choices).map(([value,label])=>'<button type="button" class="v6-strategy '+(me.vote===value?'sel':'')+'" data-action="vote" '+dataAttr('value',value)+' aria-pressed="'+(me.vote===value)+'" '+(disabled?'disabled':'')+'><strong>'+label+'</strong>'
-    +(value==='joint'?'<span><b>5 元</b> · 至少两个小队一起拼单</span><span><b>1 元</b> · 只有自己一个小队拼单</span>':'<span><b>3 元</b> · 固定收益</span>')+'</button>').join('');
-  return stageHeading(1,'这顿外卖怎么点？','作为小队成员，你需要选择是否拼单。队内票多的选项胜出，平票选单独下单。')
-    +panel('',(disabled?statusCard('等老师开放投票')
+    +(value==='joint'?'<span>6 分 · 只有 1 个小组选</span><span>0 分 · 2 个或以上小组选</span>':'<span>2 分 · 怎么选都稳拿</span>')+'</button>').join('');
+  return stageHeading(1,'现在我们来玩一个加分游戏：你会选择怎么加分？',gameIntro+(info.teams.length===5?'':'<br>题面以五组为例，本局按实际小组数结算。'))
+    +panel('','<p>每人一票，队内多数决定策略，平票选加 2 分。</p>'+(disabled?statusCard('等老师开放投票')
       :me.vote?statusCard('已投 '+esc(C.choices[me.vote]),info.submitted+' / '+count+' 人已投。结算前可改选。'):'')
-    +'<div class="v6-strategies">'+voteButtons+'</div>'+errors()
-    +disclosure('结算规则','<p>5 元为胜，3 元为平局，1 元为败。每 1 元兑换 1 金币。</p>'
-      +'<p>结算后公开各队结果。</p>','round-scoring'))
+    +'<div class="v6-strategies">'+voteButtons+'</div>'+errors())
     +companion+seqNext(1);
 }
 function reference(info,forGroup=false){
@@ -257,19 +297,19 @@ function pairForm(prefix,answers){
   return tabs(labels,answerIndex,'answer-tab','题目')
     +'<h2 class="question-title">'+q.title+'</h2><aside class="thinking-tip" aria-label="思考提示">'
     +'<strong>思考提示</strong><p>'+q.help+'</p>'+payoffGuide()+'</aside>'
-    +textBox(field,prefix==='own'?'我的回答':'小组共同答案','',stored||'',450)
+    +textBox(field,prefix==='own'?'我的回答':'小组共同答案',prefix==='group'?'带上你的卡':'',stored||'',450)
     +learningPetHint(prefix);
 }
 function aiHint(){
   const hints=[
     '先在草稿里写一个判断，或者说明你卡在比较哪两种选择。复制后，AI 会先帮你找一个可以自己验证的下一步。',
-    '固定其他队的选择，列出本队改选前后两种情形，再数一遍拼单队数。',
+    '固定其他队的选择，列出本队改选前后两种情形，再数一遍选加 6 分的组数。',
     '全班分数更高只说明大家合起来收益更高。要检验稳定，还要问一队能否在其他队不动时多得分。'
   ];
   const example=answerIndex===0?'我认为……。本队留下得……，改选得……。':'……的总分更高。我建议……，这样各队就能……。';
   return disclosure('作答提示与 AI 引导','<p class="v6-quote">'+example+'</p>'
     +tabs(['问 AI','比较收益','检验稳定'],hintIndex,'hint-tab','提示类型')+'<p>'+hints[hintIndex]+'</p>'
-    +(hintIndex===0?textBox('aiBlock','我想弄清的步骤（可填写）','如：我不确定这时候共有几队拼单','',130)+btn('复制带上下文的 AI 引导词','copy-ai','outline'):''),'own-hints',localForm.hintOpen);
+    +(hintIndex===0?textBox('aiBlock','我想弄清的步骤（可填写）','如：我不确定这时有几个小组选加 6 分','',130)+btn('复制带上下文的 AI 引导词','copy-ai','outline'):''),'own-hints',localForm.hintOpen);
 }
 function independentPage(info){
   return stageHeading(2,'阅读题目并回答')
@@ -288,15 +328,15 @@ function reviewWidget(info){
   const old=info.ownReviews.find(rev=>rev.target===target.id);
   return '<div class="v6-peer-grid">'+others.map(p=>actionButton(selfCheck?'我的初答':esc(p.name), 'peer',p.id,p.id===target.id)).join('')+'</div>'
     +tabs(['理解题','思辨题'],q,'review-q',selfCheck?'我的答案':'组员答案')
-    +'<h3>'+C.questions[q].title+'</h3><blockquote class="v6-quote">'+esc(target.answers[q])+'</blockquote>'
+    +'<h3>'+C.questions[q].title+'</h3><blockquote class="v6-quote">'+userText(target.answers[q])+'</blockquote>'
     +'<label class="v6-field">依据清楚吗？<select class="field" data-form="score"><option value="">先选一个等级</option>'
-    +[[1,'1 · 有判断，缺少依据'],[2,'2 · 有理由，可以再核对金额'],[3,'3 · 判断和金额依据都清楚']].map(([id,label])=>
+    +[[1,'1 · 有判断，缺少依据'],[2,'2 · 有理由，可以再核对分数'],[3,'3 · 判断与分数依据都清楚']].map(([id,label])=>
       '<option value="'+id+'" '+(Number(localForm.score??old?.score)===id?'selected':'')+'>'+label+'</option>').join('')+'</select></label>'
-    +textBox('review-'+target.id+'-'+q,selfCheck?'给自己的答案写一条改进建议':'给队友一条具体建议','如：可以补上改选后的金额',old?.q===q?old.note:'',300)
+    +textBox('review-'+target.id+'-'+q,selfCheck?'给自己的答案写一条改进建议':'给队友一条具体建议','如：可以补上改选后的分数',old?.q===q?old.note:'',300)
     +(!selfCheck?learningPetHint('review',q):'')
     +btn(selfCheck?'保存自检':old?'更新这条互评':'提交互评','review','primary',dataAttr('value',target.id))
     +(info.receivedReviews.length?disclosure('我收到的建议（'+info.receivedReviews.length+'）',
-      info.receivedReviews.map(r=>'<p><strong>'+esc(r.name)+'</strong> · '+C.questions[r.q].name+' · '+r.score+' 分</p><blockquote class="v6-quote">'+esc(r.note)+'</blockquote>').join(''),'received-reviews'):'');
+      info.receivedReviews.map(r=>'<p><strong>'+esc(r.name)+'</strong> · '+C.questions[r.q].name+' · '+r.score+' 分</p><blockquote class="v6-quote">'+userText(r.note)+'</blockquote>').join(''),'received-reviews'):'');
 }
 function roleWidget(info){
   if(!info?.peers)return statusCard('等待班级同步');
@@ -313,7 +353,7 @@ function roleWidget(info){
 function groupWidget(info){
   if(!info?.me)return statusCard('等待小组同步');
   const shared=info.group;
-  const both=C.questions.map((q,i)=>'<article><h3>'+q.name+'</h3><p>'+q.title+'</p>'+(shared?'<blockquote class="v6-quote">'+esc(shared.answers[i])+'</blockquote>':'')+'</article>').join('');
+  const both=C.questions.map((q,i)=>'<article><h3>'+q.name+'</h3><p>'+q.title+'</p>'+(shared?'<blockquote class="v6-quote">'+userText(shared.answers[i])+'</blockquote>':'')+'</article>').join('');
   if(info.me.role!=='scribe')return (shared?'':statusCard('等待记录员提交'))+both+(shared?'<p class="action-note">记录员 '+esc(shared.by)+'</p>':'')
     ;
   const prerequisite=!info.ownReviews.length?(info.peers.length===1?'保存前，先完成自检。':'保存前，先完成一次互评。'):info.peers.some(peer=>!peer.role)?'保存前，请全组完成分工。':'';
@@ -323,9 +363,12 @@ function groupWidget(info){
 }
 function discussionPage(info){
   const tabsList=[info?.peers.length===1?'自检初答':'互评初答','选择角色','小组共答'];
+  const samples=groupTab===0?disclosure('互评示例',
+    '<h3>示例·小岚</h3><p>两个组选加 6 分，各得 0 分。其他小组不变，第一组改选加 2 分，得分从 0 变成 2。因此，原来的结果不是纳什均衡。</p>'
+    +'<h3>示例·阿沐</h3><p>原来有两个组选加 6 分。第一组改选后拿到 2 分，也让第二组成为唯一选加 6 分的小组，拿到 6 分。</p>','review-samples'):'';
   return stageHeading(3,'一起检查两道题')
     +tabs(tabsList,groupTab,'group-tab','讨论步骤')
-    +panel('',[reviewWidget,roleWidget,groupWidget][groupTab](info)+errors()+successLine())
+    +panel('',[reviewWidget,roleWidget,groupWidget][groupTab](info)+errors()+successLine()+samples)
     +(groupTab<2?'<div class="v6-actions">'+btn(groupTab===0?'去选择角色':'去小组共答','group-tab','outline',dataAttr('value',groupTab+1))+'</div>':'')
     +seqNext(3)+reference(info,true);
 }
@@ -335,7 +378,7 @@ function feedRows(posts,me,action,kind){
     const mine=(post.author||post.id)===me?.id;
     const label=post.liked?'已点赞':mine?'我的'+kind:'点赞';
     return '<article class="v6-post"><div class="between"><strong>'+esc(post.name)+'</strong>'
-      +(C.questions[post.q]?'<span class="small">'+C.questions[post.q].name+'</span>':'')+'</div><p>'+esc(post.text)+'</p>'
+      +(C.questions[post.q]?'<span class="small">'+C.questions[post.q].name+'</span>':'')+'</div><p>'+userText(post.text)+'</p>'
       +btn(label+' · '+post.count,action,'outline',dataAttr('value',post.id)+' '+(mine||post.liked?'disabled':''))+'</article>';
   }).join('')+'</div>';
 }
@@ -349,9 +392,9 @@ function exchangePage(info){
   if(exchangeTab===2){
     return stageHeading(4,'应用检验')+phaseTabs+panel('','<h2 class="question-title">'+C.quiz.title+'</h2>'
       +payoffGuide()+'<div class="v6-quiz" role="group" aria-label="任选一项">'+C.quiz.options.map(([id,text])=>actionButton(text,'quiz',id,me.quizChoice===id)).join('')+'</div>'
-      +(me.quizChoice===C.quiz.correct?statusCard('判断正确','丙单独改成拼单，返现从 3 元升到 5 元。')
+      +(me.quizChoice===C.quiz.correct?statusCard('判断正确','单独改选加 6 分的组会从 2 分升到 6 分。')
         +disclosure('查看解析','<p>'+C.quiz.explain+'</p>','quiz-explanation')
-        :me.quizChoice?statusCard('答错可以重试','固定其他四队，再比丙改选前后的返现。'):'')
+        :me.quizChoice?statusCard('答错可以重试','固定其他四组，再比较单独改选前后的得分。'):'')
       +errors())+seqNext(4);
   }
   const speak=me.selected
@@ -443,13 +486,13 @@ function houseView(){
 function classView(){
   const info=currentInfo();
   if(!info||info.phase==='lobby')return teamView();
-  const stage=[guidePage,roundPage,independentPage,discussionPage,exchangePage,reflectionPage,summaryPage][s.stage]||guidePage;
+  const stage=[guidePage,roundPage,demoSeen||s.completed[2]?independentPage:judgmentDemo,discussionPage,exchangePage,reflectionPage,summaryPage][s.stage]||guidePage;
   const teamLabel=info?.peers?.length?'我的小组 · '+info.peers.length+' 人':'我的小组';
   const menu='<div class="v6-stage"><div class="between"><span>'+esc(s.teamName||'未分组')+'</span>'
     +'<div class="v6-actions">'+btn(teamLabel,'nav','outline team-link',dataAttr('value','team'))
     +btn('课堂进度','stage-menu','ghost','aria-expanded="'+lessonMenu+'"')+'</div></div>'
     +(syncMessage&&s.mode==='class'?'<p class="small" role="status">'+esc(syncMessage)+'</p>':'')
-    +(lessonMenu?'<div class="v6-tabs" aria-label="课堂阶段">'+stageTitles.map((title,i)=>actionButton(title,'stage',i,s.stage===i,i>s.maxUnlocked)).join('')+'</div>':'')+'</div>';
+    +(lessonMenu?'<div class="v6-tabs" aria-label="课堂阶段">'+stageTitles.map((title,i)=>actionButton(title,'stage',i,s.stage===i,i>s.maxUnlocked||!stageAvailable(i))).join('')+'</div>':'')+'</div>';
   return menu+'<div class="v6-lesson-grid '+(s.stage===0||s.stage===6?'lesson-alone':'')+'"><section class="v6-main-task">'+stage(info)+'</section>'
     +(s.stage>0&&s.stage<6?'<aside class="v6-pet-column" aria-label="宠物状态">'+petCard()+'</aside>':'')+'</div>';
 }
@@ -489,7 +532,7 @@ function teamView(){
   const messages=info.teamMessages;
   const chat=team?panel('组内留言',''
     +'<div class="team-chat" aria-label="最近留言">'+(messages.length?messages.slice(-12).map(msg=>
-      '<article><strong>'+esc(msg.name)+'</strong><p>'+esc(msg.text)+'</p></article>').join(''):'<p class="v63-empty">还没有留言。</p>')+'</div>'
+      '<article><strong>'+esc(msg.name)+'</strong><p>'+userText(msg.text)+'</p></article>').join(''):'<p class="v63-empty">还没有留言。</p>')+'</div>'
     +textBox('team-chat-'+team.id,'写给队友','','',180)+'<div class="v6-actions">'+btn('发送给小组','team-chat','outline')
     +'<span class="action-note">'+'仅同组可见'+'</span></div>'
     +(teamNoticeInChat?errors()+successLine():'')):'';
@@ -499,10 +542,9 @@ function teamView(){
 function teacherGuide(){
   return panel('教学安排',lessonPlan(true))
     +disclosure('教学参考与讲解要点',definition()+plainDefinition()+rulesCard()
-    +'<h3>理解题参考</h3><p>五队都单独下单时，每队拿 3 元。其他四队保持不变，甲单独改拼单会落单，只拿 1 元。逐队检查结果相同，因此全都单独下单是纳什均衡。</p>'
-    +'<h3>思辨题参考</h3><p>五队都拼单时，每队拿 5 元。任一队单独改成单独下单只得 3 元，因此全都拼单也是纳什均衡。两种结果的总返现分别为 25 元与 15 元。</p>'
-    +'<p>可请班长牵头，让甲、乙当众约定一起拼单，其余队知道已有两队拼单后，加入就可拿 5 元。还可以约定失约的小队下次失去结对机会，增强公开承诺的可信度。返现规则维持原样。</p>'
-    +'<p>先请一位同学指出改选队伍，再请另一位核对金额。</p>','teaching-reference');
+    +'<h3>理解题参考</h3><p>原得分是 0、0、2、2、2。第一组单独改选后，五组得分是 2、6、2、2、2。第一组多得 2 分，原结果不是纳什均衡。</p>'
+    +'<h3>思辨题参考</h3><p>三个组选加 6 分时，各得 0 分，另两组各得 2 分。只改一组时，改选组得 2 分，剩余两组仍为 0 分。两组一起改选后，唯一选加 6 分的小组得 6 分，其余四组各得 2 分。一个小组单独改选就能多得 2 分，所以原结果不是纳什均衡。</p>'
+    +'<p>恰有一组选加 6 分的结果是纳什均衡。该组改选会从 6 分降到 2 分，任何其他组改选都会从 2 分降到 0 分。</p>','teaching-reference');
 }
 function teacherGate(){
   const login=serverReady===true
@@ -549,9 +591,11 @@ function teacherControl(info){
         +'<option value="on" '+(botsOn?'selected':'')+'>开启 · 小组不足 3 人时补员</option></select></label>':'';
     ballot=(!playerCount?'<p>等待学生入课。</p>':'<p>'+info.readiness.ungrouped+' 人未分组 · '
       +info.readiness.pending+' 组待确认</p>')+botSetting
-      +(botsOn?'<label class="v6-field">陪练小队的选法<select class="field" data-form="botChoice"><option value="solo">单独下单</option><option value="joint" '
-        +(localForm.botChoice==='joint'?'selected':'')+'>拼单</option></select></label>':'')
-      +btn('开放投票','teacher-open','primary',info.readyToOpen?'':'disabled');
+      +(botsOn?'<label class="v6-field">陪练小队的选法<select class="field" data-form="botChoice"><option value="solo">加 2 分</option><option value="joint" '
+        +(localForm.botChoice==='joint'?'selected':'')+'>加 6 分</option></select></label>':'')
+      +btn('开始导学','teacher-open','primary',info.readyToOpen?'':'disabled');
+  }else if(info.lessonStage===0){
+    ballot=statusCard('导学已开放','同学可自行阅读三页导学。');
   }else if(info.phase==='voting'){
     ballot='<p class="concept-key">'+votes+' / '+playerCount+' 人已投票</p>'
       +'<p>'+'真人投齐后自动结算。'+'</p>'
@@ -563,7 +607,12 @@ function teacherControl(info){
       ?'<div class="v6-actions">'+btn('随机抽选一位','teacher-draw','primary')+'</div><div class="v6-roster">'
         +hands.map(m=>'<div class="between"><span>'+esc(m.name)+' · '+esc(namedTeam(info.teams,m.team))+'</span>'+btn('选 '+esc(m.name)+' 发言','teacher-select','outline',dataAttr('value',m.id))+'</div>').join('')+'</div>'
       :'<p>当前没有同学举手。</p>')+(chosen.length?'<p class="small">已点名：'+chosen.map(m=>esc(m.name)).join('、')+'</p>':'')+successLine()):'';
-  return base+panel('策略回合',ballot+errors(true))+handList;
+  const next=info.lessonStage+1;
+  const progress=info.phase==='lobby'?'':panel('课堂进度',
+    '<p>当前开放：'+stageTitles[info.lessonStage]+'</p>'
+    +(next<stageTitles.length?btn('开放下一阶段 · '+stageTitles[next],'teacher-advance','primary',
+      dataAttr('value',next)+(next===2&&info.phase!=='settled'?' disabled':'')):'<p>全部阶段已开放。</p>'));
+  return base+progress+panel('策略回合',ballot+errors(true))+handList;
 }
 function metricTiles(metrics){
   const entries=[['完成分组','grouped'],['完成投票','voted'],['提交两题初答','answered'],['完成互评','reviewed'],
@@ -616,7 +665,8 @@ function render(){
   const restore=active?.tagName==='BUTTON'&&app.contains?.(active)?active.dataset:null;
   const body=({teacher:teacherView,'teacher-auth':teacherGate}[view])?.()||(!s.joined?welcome():('<div class="layout v6-layout">'+side()
     +'<main class="main v6-main">'+({class:classView,house:houseView,record:recordView,team:teamView}[view]||classView)()+'</main></div>'+mobileNav()));
-  app.innerHTML='<div class="wrap v6-wrap">'+header()+body+'</div>';
+  app.innerHTML=localized('<div class="wrap v6-wrap">'+header()+body+'</div>');
+  if(document.documentElement)document.documentElement.lang=language==='en'?'en':'zh-CN';
   needsRender=false;
   for(const detail of app.querySelectorAll?.('details[data-disclosure]')||[]){
     if(priorDetails.has(detail.dataset.disclosure))detail.open=priorDetails.get(detail.dataset.disclosure);
@@ -631,7 +681,7 @@ function render(){
 }
 function openModal(title,html){
   modalKind=title;
-  $('#modal').innerHTML='<div class="modal" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><div class="modal-inner v6-modal"><div class="between"><h2>'+esc(title)+'</h2>'+btn('关闭','closemodal','outline')+'</div>'+html+'</div></div>';
+  $('#modal').innerHTML=localized('<div class="modal" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><div class="modal-inner v6-modal"><div class="between"><h2>'+esc(title)+'</h2>'+btn('关闭窗口','closemodal','outline')+'</div>'+html+'</div></div>');
   document.body.classList.add('no-scroll');
   $('#modal button')?.focus();
   art();
@@ -657,7 +707,7 @@ function viewSelect(target){
 }
 function setStage(n){
   const info=currentInfo();
-  if(!info||info.phase==='lobby'||!Number.isInteger(n)||n<0||n>s.maxUnlocked||n>6)return;
+  if(!info||info.phase==='lobby'||!stageAvailable(n)||!Number.isInteger(n)||n<0||n>s.maxUnlocked||n>6)return;
   if(n===s.stage){lessonMenu=false;render();return;}
   if((n===3||n===5)&&!s.decay[n]&&s.growth>=2){s.decay[n]=true;s.sat=Math.max(0,s.sat-1);}
   s.stage=n;stageAt=Date.now();lastInput=Date.now();reminderText='';
@@ -882,7 +932,6 @@ async function join(){
 function doCommerce(a,v){
   const g=good(v);
   if(a==='quickfeed'){
-    if(s.stage===2)return '我陪你安静想一会儿～先写自己的判断，再用返现金额给它找个理由吧！';
   if(s.sat===3)return notify('小伙伴已经吃饱啦。');
     if(s.coins<2)return notify('还需要 2 金币。参与课堂后可以来买食物。');
     s.coins-=2;s.sat=Math.min(3,s.sat+2);ledger('购买食物并喂养',-2);
@@ -918,16 +967,23 @@ function aiPrompt(){
     reportError('先在当前问题下写一句试着比较的理由，或在提示区具体记录卡点。');render();return;
   }
   const result=currentInfo()?.result;
-  const summary=result?'这一轮共有 '+result.teams.filter(t=>t.choice).length+' 队形成有效策略，'+result.jointCount+' 队选择拼单，返现合计 '+result.total+'。':'';
+  const summary=result?'这一轮共有 '+result.teams.filter(t=>t.choice).length+' 队形成有效策略，'+result.jointCount+' 组选加 6 分，加分合计 '+result.total+'。':'';
   const prompt=[
     '你是本科博弈论助教，请用苏格拉底式提问帮助我完成课堂个人思考。',
-    '游戏规则：单独下单固定 3 元；拼单至少两队选择时，每队得 5 元，只有一队拼单时该队得 1 元。'+summary,
+    '游戏规则：加 2 分固定得 2 分。仅一组选加 6 分时得 6 分，两组或以上选加 6 分时这些组各得 0 分。'+summary,
     '当前问题：'+q.title+' '+q.help,
     '我的尝试：'+(initial||'我还在形成判断。')+' 我的卡点：'+(blocked||'请从我的尝试定位。'),
     '如果需要引用定义，请核对 Nash（1950，doi:10.1073/pnas.36.1.48）或高校博弈论课程，给出一个可核验的链接，说明来源支持的是哪一步。',
-    '比较时固定其他队的选择，核对改变前后的拼单队数和收益。区分是否有人愿意独自改变、全班总收益高低。请只指出我值得复查的一步，并问一个能让我拿收益证据回答的问题。保留最终判断给我，等我回答后再推进。'
+    '比较时固定其他队的选择，核对改变前后的选加 6 分的组数和收益。区分是否有人愿意独自改变、全班总收益高低。请只指出我值得复查的一步，并问一个能让我拿分数依据回答的问题。保留最终判断给我，等我回答后再推进。'
   ].join('\n');
-  void copyText(prompt);
+  const englishPrompt=[
+    'Act as an undergraduate game theory tutor. Guide me with questions and leave the final judgment to me.',
+    'Scoring: 2 always pays 2. A group choosing 6 gets 6 if it is alone and 0 if at least two groups choose 6.',
+    translate(q.title)+' '+translate(q.help),
+    'My attempt: '+initial+'\nWhere I am stuck: '+blocked,
+    'Keep other groups’ choices fixed. Help me check one step using the scores before and after a unilateral change.'
+  ].join('\n');
+  void copyText(language==='en'?englishPrompt:prompt);
 }
 async function saveVisibleAnswer(name,info){
   const personal=name==='answer', q=answerIndex;
@@ -969,6 +1025,7 @@ async function action(el){
   teamNoticeInChat=a==='team-chat';
   const info=currentInfo();
   switch(a){
+    case 'language':language=language==='en'?'zh':'en';localStorage.setItem('thinkbuddy-language',language);render();break;
     case 'teacher':
       if(teacherVerified)viewSelect('teacher');
       else if(teacherAccessToken){viewSelect('teacher-auth');await teacherGateAction();}
@@ -994,8 +1051,8 @@ async function action(el){
     case 'random':pick=PETS[Math.floor(Math.random()*PETS.length)].id;render();break;
     case 'join':await join();break;
     case 'guide-back':s.guide=Math.max(0,s.guide-1);persist();render();window.scrollTo({top:0});break;
-    case 'guide-next':s.guide=Math.min(3,s.guide+1);persist();render();window.scrollTo({top:0});break;
-    case 'guide-complete':if(info&&info.phase!=='lobby'&&s.guide===3){completeStage(0);setStage(1);}break;
+    case 'guide-next':s.guide=Math.min(2,s.guide+1);persist();render();window.scrollTo({top:0});break;
+    case 'guide-complete':if(info&&info.phase!=='lobby'&&s.guide>=2&&stageAvailable(1)){completeStage(0);setStage(1);}break;
     case 'stage-menu':lessonMenu=!lessonMenu;render();break;
     case 'stage':setStage(Number(v));break;
     case 'step-back':setStage(s.stage-1);break;
@@ -1005,6 +1062,8 @@ async function action(el){
     case 'round-read':
       if(info?.result&&(info.me.vote||info.me.catchup)){s.resultSeen=true;applyState(info);persist();render();}
       break;
+    case 'demo-reveal':demoOpen=true;render();break;
+    case 'demo-next':if(demoOpen){demoSeen=true;render();window.scrollTo({top:0});}break;
     case 'reference':referenceIndex=Number(v);localForm.referenceOpen=true;render();break;
     case 'hint-tab':hintIndex=Number(v);localForm.hintOpen=true;render();break;
     case 'copy-ai':aiPrompt();break;
@@ -1064,6 +1123,7 @@ async function action(el){
     case 'teacher-create':await teacherAction('create',{title:localForm.classTitle});break;
     case 'teacher-resume':await teacherAction('teacher-resume');break;
     case 'teacher-open':await teacherAction('open',{botChoice:localForm.botChoice,bots:localForm.botMode==='on'});break;
+    case 'teacher-advance':await teacherAction('advance',{stage:Number(v)});break;
     case 'teacher-settle':await teacherAction('settle');break;
     case 'teacher-select':
     case 'teacher-draw':{
@@ -1115,8 +1175,8 @@ setInterval(()=>{
   if(!s.joined||!s.reminders||view!=='class'||s.growth<2||s.reminderCount>=2||s.reminded.includes(s.stage)
     ||![2,5].includes(s.stage)||s.completed[s.stage]||activelyEditing()||Date.now()-stageAt<90000||Date.now()-lastInput<30000)return;
   s.reminderCount++;s.reminded.push(s.stage);
-  reminderText=s.stage===2?'悄悄写一句你自己的判断吧～再用改选前后的返现查一查，我陪你想！'
+  reminderText=s.stage===2?'悄悄写一句你自己的判断吧～再用改选前后的得分查一查，我陪你想！'
     :'写下一件能讲清楚的事，给我攒点口粮钱吧。';
-  document.querySelectorAll('[data-pet-speech]').forEach(bubble=>{bubble.textContent=reminderText;});
+  document.querySelectorAll('[data-pet-speech]').forEach(bubble=>{bubble.textContent=translate(reminderText);});
   persist();
 },1000);

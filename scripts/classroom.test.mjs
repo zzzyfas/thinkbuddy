@@ -13,10 +13,10 @@ test('the rules and learning checks reject empty, repeated, and placeholder text
   assert(C.inputError(C.questions[0].title,'reason'));
   assert.deepEqual(C.validatePair({q1,q2}),[q1,q2]);
   assert.deepEqual(C.validatePair({q1:'留下比改选更划算',q2:'大家可以预先交换各自的想法'}),['留下比改选更划算','大家可以预先交换各自的想法']);
-  assert.equal(C.pointsFor('joint',1),1);
-  assert.equal(C.pointsFor('joint',2),5);
-  assert.equal(C.pointsFor('solo',0),3);
-  for(const [stable,expected] of [[['solo','solo','solo'],true],[['joint','joint','joint'],true],[['joint','solo','solo'],false],[['joint','joint','solo'],false]]){
+  assert.equal(C.pointsFor('joint',1),6);
+  assert.equal(C.pointsFor('joint',2),0);
+  assert.equal(C.pointsFor('solo',0),2);
+  for(const [stable,expected] of [[['solo','solo','solo'],false],[['joint','joint','joint'],false],[['joint','solo','solo'],true],[['joint','joint','solo'],false]]){
     const n=stable.filter(s=>s==='joint').length;
     const check=stable.every(s=>C.pointsFor(s,n)>=C.pointsFor(s==='solo'?'joint':'solo',n+(s==='solo'?1:-1)));
     assert.equal(check,expected);
@@ -26,7 +26,7 @@ test('roles cover 3 to 6 people and reserve all three required jobs',()=>{
   for(const jobs of [['host','scribe','voice'],['host','scribe','voice','challenge'],['host','scribe','voice','challenge','time'],['host','scribe','voice','challenge','time','voice']]){
     const r=C.createRoom({code:'F000BEA7',names:['甲队','乙队']});
     for(const [i] of jobs.entries()){const id='m'+i;C.addMember(r,{id,name:'甲'+i,team:'t1'});Object.assign(r.members[id],{answers:[q1,q2],vote:'solo'});}
-    r.phase='settled';
+    r.phase='settled';r.lessonStage=3;
     for(const [i,role] of jobs.entries())C.updateStudent(r,r.members['m'+i],'role',{role});
     assert.equal(Object.values(r.members).filter(m=>m.role==='voice').length,jobs.length===6?2:1);
     assert.throws(()=>C.updateStudent(r,r.members.m0,'role',{role:'scribe'}));
@@ -35,7 +35,7 @@ test('roles cover 3 to 6 people and reserve all three required jobs',()=>{
   }
   const r=C.createRoom({code:'C000BEA7',names:['甲队','乙队']});
   for(let i=0;i<4;i++){const id='m'+i;C.addMember(r,{id,name:'甲'+i,team:'t1'});Object.assign(r.members[id],{answers:[q1,q2],vote:'solo'});}
-  r.phase='settled';
+  r.phase='settled';r.lessonStage=3;
   C.updateStudent(r,r.members.m0,'role',{role:'time'});
   assert.throws(()=>C.updateStudent(r,r.members.m1,'role',{role:'challenge'}),/保留席位/);
 });
@@ -114,6 +114,11 @@ test('separate HTTP sessions run a full live lesson, including two simultaneous 
   assert(!(await request('state',teacher)).state.teamMessages);
   await request('open',students[0],{},403);
   await request('open',teacher);
+  await request('vote',students[0],{choice:'joint'},409);
+  await request('advance',students[0],{stage:1},403);
+  await request('advance',teacher,{stage:1});
+  await request('advance',teacher,{stage:1},409);
+  await request('advance',teacher,{stage:2},409);
   await request('join',{code:teacher.code},{name:'迟到'},409);
   await request('team-leave',students[0],{},409);
   await request('vote',students[0],{choice:'joint'});
@@ -124,8 +129,10 @@ test('separate HTTP sessions run a full live lesson, including two simultaneous 
   await Promise.all(students.slice(1).map((st,i)=>request('vote',st,{choice:i<5?'joint':'solo'})));
   let [s0,s1,s2,s3]=await Promise.all(students.slice(0,4).map(s=>request('state',s).then(x=>x.state)));
   assert.equal(s0.result.jointCount,2);
-  assert.deepEqual(s0.result.teams.map(x=>[x.key,x.points,x.xp]),[['win',5,3],['win',5,3],['draw',3,2]]);
-  assert.equal((await request('settle',teacher)).state.result.total,13);
+  assert.deepEqual(s0.result.teams.map(x=>[x.key,x.points,x.xp]),[['loss',0,1],['loss',0,1],['draw',2,2]]);
+  assert.equal((await request('settle',teacher)).state.result.total,2);
+  await request('answer',students[0],{q:0,text:q1},409);
+  await request('advance',teacher,{stage:2});
   await request('answer',students[0],{q:0,text:'111'},400);
   const half=(await request('answer',students[0],{q:0,text:q1})).state;
   assert.equal(half.me.answerParts[0],q1);
@@ -137,6 +144,7 @@ test('separate HTTP sessions run a full live lesson, including two simultaneous 
   await Promise.all(students.slice(1,6).map(st=>request('answer',st,{q1,q2})));
   s0=(await request('state',students[0])).state;
   assert.deepEqual(s0.peers.find(x=>x.id===s1.me.id).answers,[q1,q2]);
+  await request('advance',teacher,{stage:3});
   await request('review',students[0],{target:s3.me.id,q:0,score:3,note:'请解释联合队计数是否包括自己'},400);
   await Promise.all(students.slice(0,6).map(async (st,i)=>{
     const info=(await request('state',st)).state,target=info.peers.find(x=>x.id!==info.me.id).id;
@@ -161,6 +169,8 @@ test('separate HTTP sessions run a full live lesson, including two simultaneous 
   assert.equal(s2.group.answers[0],q1);
   assert(s2.me.canExchange);
   assert.deepEqual((await request('state',students[3])).state.group.answers,[q1,q2]);
+  await request('post',students[2],{q:1,text:q2},409);
+  await request('advance',teacher,{stage:4});
   const privatePost='我的私人草稿先留给自己';
   const saved=(await request('post-draft',students[2],{q:1,text:privatePost})).state;
   assert.equal(saved.me.privatePosts[1],privatePost);
@@ -182,6 +192,8 @@ test('separate HTTP sessions run a full live lesson, including two simultaneous 
   await request('observe',teacher,{team:'t1',note:'能够固定其他队策略并比较收益。'});
   await request('reflection',students[2],{text:'111'},409);
   await request('quiz',students[2],{choice:'b'});
+  await request('reflection',students[2],{text:q1},409);
+  await request('advance',teacher,{stage:5});
   await request('reflection',students[2],{text:'111'},400);
   const privateNote='我会先固定其他队伍的选择，再比较本队改选的收益。';
   s2=(await request('reflection',students[2],{text:privateNote})).state;
@@ -210,7 +222,7 @@ test('separate HTTP sessions run a full live lesson, including two simultaneous 
   assert.equal(last.teamMetrics.t1.selected,1);
 
   // Verify the requested exhibition size in a fresh room on the same HTTP server.
-  for(const [botChoice,vote,expected] of [['solo','joint',1],['solo','solo',3],['joint','joint',5]]){
+  for(const [botChoice,vote,expected] of [['solo','joint',6],['solo','solo',2],['joint','joint',0]]){
     const live=(await request('create',{credential:access},{title:'一人联机验证'})).session;
     const one=(await request('join',{code:live.code},{name:'真实学生'})).session;
     await request('team-join',one,{code:'0101'});
@@ -219,15 +231,20 @@ test('separate HTTP sessions run a full live lesson, including two simultaneous 
     assert.equal(opened.roster.filter(member=>member.bot).length,5);
     assert.equal(opened.metrics.enrolled,1);
     assert.equal(opened.teams.length,2);
+    await request('advance',live,{stage:1});
     const scored=(await request('vote',one,{choice:vote})).state;
     assert.equal(scored.result.teams.find(team=>team.id===scored.me.team).points,expected);
+    await request('advance',live,{stage:2});
+    await request('advance',live,{stage:3});
     const beforeReview=(await request('answer',one,{q1,q2})).state;
     const bot=beforeReview.peers.find(peer=>peer.bot);
     assert(bot.answers);
     await request('review',one,{target:bot.id,q:0,score:2,note:'建议分别补充改选前后两项金额。'});
     const discussed=(await request('role',one,{role:'host'})).state;
     assert(discussed.me.canExchange);
+    await request('advance',live,{stage:4});
     await request('quiz',one,{choice:'b'});
+    await request('advance',live,{stage:5});
     await request('reflection',one,{text:'我学会了固定其他队，再对比自己改选前后的返现。'});
   }
 
@@ -248,7 +265,10 @@ test('separate HTTP sessions run a full live lesson, including two simultaneous 
     const opened=(await request('open',teacher,bots?{bots}:{})).state;
     assert.equal(opened.roster.filter(member=>member.bot).length,botCount);
     if(bots)continue;
+    await request('advance',teacher,{stage:1});
     for(const person of people)await request('vote',person,{choice:'solo'});
+    await request('advance',teacher,{stage:2});
+    await request('advance',teacher,{stage:3});
     for(const person of people)await request('answer',person,{q1,q2});
     for(const [i,person] of people.entries()){
       const {state}=await request('state',person);
@@ -258,6 +278,8 @@ test('separate HTTP sessions run a full live lesson, including two simultaneous 
       await request('role',person,{role:solo||i===0?'scribe':'host'});
     }
     for(const code of new Set(codes))await request('group',people[codes.indexOf(code)],{q1,q2});
+    await request('advance',teacher,{stage:4});
+    await request('advance',teacher,{stage:5});
     for(const person of people){
       assert((await request('state',person)).state.me.canExchange);
       await request('quiz',person,{choice:'b'});
@@ -276,21 +298,22 @@ test('separate HTTP sessions run a full live lesson, including two simultaneous 
     await request('team-confirm',exhibitionStudents[start],{ready:true});
   }
   await request('open',exhibition);
+  await request('advance',exhibition,{stage:1});
   await Promise.all(exhibitionStudents.map(student=>request('vote',student,{choice:'joint'})));
   const exhibitionState=(await request('state',exhibition)).state;
   assert.equal(exhibitionState.metrics.voted,30);
   assert.equal(exhibitionState.result.teams.length,5);
-  assert.equal(exhibitionState.result.total,25);
+  assert.equal(exhibitionState.result.total,0);
   assert(exhibitionState.teams.every(team=>team.count===6));
   const refreshed=await Promise.all(exhibitionStudents.map(student=>request('state',student)));
-  assert(refreshed.every(({state})=>state.result.total===25&&state.peers.length===6));
+  assert(refreshed.every(({state})=>state.result.total===0&&state.peers.length===6));
 });
 
 test('classroom copy is rendered without standalone practice',async ()=>{
   const html=await readFile(new URL('../index.html',import.meta.url),'utf8');
   assert(!html.includes('领蛋并开始演练'));
   assert(!html.includes('模拟教师点名'));
-  assert(html.includes('五个小队都选“单独下单”'));
+  assert(html.includes('五个小组选了 6、6、2、2、2'));
   assert(html.includes('你来啦<br>让我们一起开始学习吧'));
   assert(html.includes('今天学到了什么？和我分享一下吧！'));
 });
@@ -373,7 +396,7 @@ test('the built online pages support gated teacher entry, student joining, and r
     runInNewContext(clientCode+'\nworld.run=code=>eval(code);', {...global,world});
     return {run:world.run,box};
   }
-  assert.deepEqual(await fetch(origin+'/api/classroom').then(r=>r.json()),{ready:true,version:'7.2'});
+  assert.deepEqual(await fetch(origin+'/api/classroom').then(r=>r.json()),{ready:true,version:'8.0'});
   const teacher=client(),b=client();
   await teacher.run('checkClassroom()');
   await teacher.run("action({dataset:{action:'teacher'}})");
@@ -382,7 +405,7 @@ test('the built online pages support gated teacher entry, student joining, and r
   assert(!teacher.box.innerHTML.includes('创建课程并生成课程码'));
   await teacher.run("teacherGateAction(password)");
   assert(teacher.box.innerHTML.includes('创建课程并生成课程码'));
-  await teacher.run("teacherAction('create',{title:'v7.2 教学测试'})");
+  await teacher.run("teacherAction('create',{title:'v8.0 教学测试'})");
   const code=teacher.run('teacherData.code');
   assert.match(code,/^[A-F0-9]{8}$/);
   assert(teacher.box.innerHTML.includes('复制学生入课链接'));
@@ -419,9 +442,17 @@ test('the built online pages support gated teacher entry, student joining, and r
   await teacher.run("action({dataset:{action:'teacher-open'}})");
   await a.run('sync(true)');
   assert(a.box.innerHTML.includes('进入课堂导学'));
+  a.run("s.guide=2;view='class';render()");
+  assert(a.box.innerHTML.includes('等老师开放下一阶段'));
+  await a.run("action({dataset:{action:'language'}})");
+  assert(a.box.innerHTML.includes('Waiting for your teacher to unlock the next stage'));
+  assert(a.run("localized(judgmentDemo())").includes('How can you test for a Nash equilibrium?'));
+  assert(a.run("localized(judgmentDemo())").includes('Five groups choose 6, 6, 2, 2 and 2.'));
+  assert(a.run("localized(userText('理解题'))").includes('理解题'));
+  await a.run("action({dataset:{action:'language'}})");
   const soloPage=a.run('independentPage(studentData)');
   assert(soloPage.indexOf('作答提示与 AI 引导')<soloPage.indexOf('上一阶段'));
-  assert(soloPage.includes('思考提示')&&soloPage.includes('aria-label="外卖返现"'));
+  assert(soloPage.includes('思考提示')&&soloPage.includes('aria-label="加分规则"'));
   await b.run("action({dataset:{action:'teacher'}})");
   assert(b.box.innerHTML.includes('data-form="password"'));
   assert(!b.box.innerHTML.includes('教师控制台'));
