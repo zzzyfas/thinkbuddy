@@ -396,7 +396,7 @@ test('the built online pages support gated teacher entry, student joining, and r
     runInNewContext(clientCode+'\nworld.run=code=>eval(code);', {...global,world});
     return {run:world.run,box};
   }
-  assert.deepEqual(await fetch(origin+'/api/classroom').then(r=>r.json()),{ready:true,version:'8.0'});
+  assert.deepEqual(await fetch(origin+'/api/classroom').then(r=>r.json()),{ready:true,version:'8.1'});
   const teacher=client(),b=client();
   await teacher.run('checkClassroom()');
   await teacher.run("action({dataset:{action:'teacher'}})");
@@ -405,7 +405,7 @@ test('the built online pages support gated teacher entry, student joining, and r
   assert(!teacher.box.innerHTML.includes('创建课程并生成课程码'));
   await teacher.run("teacherGateAction(password)");
   assert(teacher.box.innerHTML.includes('创建课程并生成课程码'));
-  await teacher.run("teacherAction('create',{title:'v8.0 教学测试'})");
+  await teacher.run("teacherAction('create',{title:'v8.1 教学测试'})");
   const code=teacher.run('teacherData.code');
   assert.match(code,/^[A-F0-9]{8}$/);
   assert(teacher.box.innerHTML.includes('复制学生入课链接'));
@@ -449,6 +449,13 @@ test('the built online pages support gated teacher entry, student joining, and r
   assert(a.run("localized(judgmentDemo())").includes('How can you test for a Nash equilibrium?'));
   assert(a.run("localized(judgmentDemo())").includes('Five groups choose 6, 6, 2, 2 and 2.'));
   assert(a.run("localized(userText('理解题'))").includes('理解题'));
+  assert.match(a.run("localized(errors.call(null) + statusCard('记录员请先完成一次有理由的互评。'))"),/recorder must submit one peer review/);
+  assert.match(a.run("localized(textFor('有两组选加 6 分时，这两组得 0 分。第一组可以改拿 2 分。',true))"),/both earn 0/);
+  assert.match(a.run("localized(recordsMarkup([['个人理解题','理解题原文']]))"),/My understanding check[\s\S]*理解题原文/);
+  await teacher.run("action({dataset:{action:'language'}})");
+  assert.match(teacher.box.innerHTML,/Class progress/);
+  const pages=a.run("[guidePage(),roundPage(studentData),judgmentDemo(),independentPage(studentData),discussionPage(studentData),exchangePage(studentData),reflectionPage(studentData),summaryPage(),houseView(),recordView()].map(localized)");
+  for(const html of pages)assert.doesNotMatch(html.replace(/<span translate="no">.*?<\/span>/gs,''),/\p{Script=Han}/u);
   await a.run("action({dataset:{action:'language'}})");
   const soloPage=a.run('independentPage(studentData)');
   assert(soloPage.indexOf('作答提示与 AI 引导')<soloPage.indexOf('上一阶段'));

@@ -56,6 +56,7 @@ function translate(text){
       return left+english[key]+right;
     });
 }
+const textFor=(value,generated=false)=>generated?esc(value):userText(value);
 const userText=value=>'<span translate="no">'+esc(value)+'</span>';
 function localized(markup){
   if(language!=='en')return markup;
@@ -328,7 +329,7 @@ function reviewWidget(info){
   const old=info.ownReviews.find(rev=>rev.target===target.id);
   return '<div class="v6-peer-grid">'+others.map(p=>actionButton(selfCheck?'我的初答':esc(p.name), 'peer',p.id,p.id===target.id)).join('')+'</div>'
     +tabs(['理解题','思辨题'],q,'review-q',selfCheck?'我的答案':'组员答案')
-    +'<h3>'+C.questions[q].title+'</h3><blockquote class="v6-quote">'+userText(target.answers[q])+'</blockquote>'
+    +'<h3>'+C.questions[q].title+'</h3><blockquote class="v6-quote">'+textFor(target.answers[q],target.bot)+'</blockquote>'
     +'<label class="v6-field">依据清楚吗？<select class="field" data-form="score"><option value="">先选一个等级</option>'
     +[[1,'1 · 有判断，缺少依据'],[2,'2 · 有理由，可以再核对分数'],[3,'3 · 判断与分数依据都清楚']].map(([id,label])=>
       '<option value="'+id+'" '+(Number(localForm.score??old?.score)===id?'selected':'')+'>'+label+'</option>').join('')+'</select></label>'
@@ -353,7 +354,7 @@ function roleWidget(info){
 function groupWidget(info){
   if(!info?.me)return statusCard('等待小组同步');
   const shared=info.group;
-  const both=C.questions.map((q,i)=>'<article><h3>'+q.name+'</h3><p>'+q.title+'</p>'+(shared?'<blockquote class="v6-quote">'+userText(shared.answers[i])+'</blockquote>':'')+'</article>').join('');
+  const both=C.questions.map((q,i)=>'<article><h3>'+q.name+'</h3><p>'+q.title+'</p>'+(shared?'<blockquote class="v6-quote">'+textFor(shared.answers[i],shared.by==='机器人陪练')+'</blockquote>':'')+'</article>').join('');
   if(info.me.role!=='scribe')return (shared?'':statusCard('等待记录员提交'))+both+(shared?'<p class="action-note">记录员 '+esc(shared.by)+'</p>':'')
     ;
   const prerequisite=!info.ownReviews.length?(info.peers.length===1?'保存前，先完成自检。':'保存前，先完成一次互评。'):info.peers.some(peer=>!peer.role)?'保存前，请全组完成分工。':'';
@@ -438,7 +439,7 @@ function archiveRows(){
     ['私人观点 · 理解题',r.privatePosts?.[0]],['私人观点 · 思辨题',r.privatePosts?.[1]],['收获',r.reflection]].filter(([,value])=>value);
 }
 function recordsMarkup(rows){
-  return rows.length?rows.map(([label,value])=>'<article class="v6-post"><h3>'+esc(label)+'</h3><p>'+esc(value)+'</p></article>').join('')
+  return rows.length?rows.map(([label,value])=>'<article class="v6-post"><h3>'+esc(label)+'</h3><p>'+userText(value)+'</p></article>').join('')
     :'<p>提交初答后，这里会留下你的思考。</p>';
 }
 function recordView(){
@@ -447,8 +448,8 @@ function recordView(){
       +'<div class="v6-actions">'+btn('下载思考卡','download')+btn('复制','copyrecord','ghost')+btn('打印 / 存为 PDF','print','ghost')+'</div>');
 }
 function recordText(){
-  return ['思伴课堂成长卡',s.nickname+' · '+s.teamName,'宠物 '+s.petName,'本课经验 '+s.lessonXp+' XP','',
-    ...archiveRows().flatMap(([label,value])=>[label,value,'']),...(s.legacy||[]).flatMap(([label,value])=>[label,value,''])].join('\n');
+  return [translate('思伴课堂成长卡'),s.nickname+' · '+translate(s.teamName),translate('宠物')+' '+s.petName,translate('本课经验')+' '+s.lessonXp+' XP','',
+    ...archiveRows().flatMap(([label,value])=>[translate(label),value,'']),...(s.legacy||[]).flatMap(([label,value])=>[translate(label),value,''])].join('\n');
 }
 function summaryPage(){
   return stageHeading(6,'完成本课')
@@ -641,12 +642,12 @@ function teacherObserve(info){
           +esc(C.roleNames[student.role]||'待分工')+' · 应用检验 '+esc(student.quiz)+'</p><p class="small">'
           +(student.reviewed?'已互评':'待互评')+' · '+(student.published?'已发观点':'未发观点')+' · '
           +(student.selected?'已点名':student.hand?'正在举手':'未举手')+' · '+(student.reflected?'已记感悟':'待记感悟')+'</p>'
-          +(student.answers?disclosure('查看两道初答','<p>'+esc(student.answers[0])+'</p><p>'+esc(student.answers[1])+'</p>','teacher-answer-'+student.id):'')+'</div>').join('')
-        +(info.group[team.id]?'<div class="v6-status"><strong>小组共答</strong><p>'+esc(info.group[team.id].answers[0])+'</p><p>'+esc(info.group[team.id].answers[1])+'</p></div>':''),'teacher-team-'+team.id);
+          +(student.answers?disclosure('查看两道初答','<p>'+textFor(student.answers[0],student.bot)+'</p><p>'+textFor(student.answers[1],student.bot)+'</p>','teacher-answer-'+student.id):'')+'</div>').join('')
+        +(info.group[team.id]?'<div class="v6-status"><strong>小组共答</strong><p>'+textFor(info.group[team.id].answers[0],info.group[team.id].by==='机器人陪练')+'</p><p>'+textFor(info.group[team.id].answers[1],info.group[team.id].by==='机器人陪练')+'</p></div>':''),'teacher-team-'+team.id);
     }).join(''):'<p class="v63-empty">等学生建立第一个小组。</p>')
     +(Object.values(info.observations||{}).some(Boolean)||Object.keys(earlierLook.observations||{}).length
       ?disclosure('此前保存的观察',''
-        +Object.entries(info.observations||{}).filter(([,note])=>note).map(([id,note])=>'<p>'+esc(namedTeam(info.teams,id))+' · '+esc(note)+'</p>').join('')
+        +Object.entries(info.observations||{}).filter(([,note])=>note).map(([id,note])=>'<p>'+esc(namedTeam(info.teams,id))+' · '+userText(note)+'</p>').join('')
         +Object.entries(earlierLook.observations||{}).map(([i,r])=>'<p>'+esc(earlierLook.names?.[i]||'旧课堂')+' · '+esc(r.participation||'')+' '+esc(r.understanding||'')+' '+esc(r.evidence||'')+'</p>').join(''),'past-observations'):''));
 }
 function teacherView(){
