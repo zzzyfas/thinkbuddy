@@ -435,6 +435,8 @@ test('30 simultaneous students join, form five groups, regroup and vote through 
   await call('open',teacher);
   await call('advance',teacher,{stage:1});
   await simultaneous(students,session=>call('vote',session,{choice:'solo'}));
+  assert.equal((await call('vote',students[0],{choice:'solo'})).state.me.vote,'solo');
+  await call('vote',students[0],{choice:'joint'},409);
   ({state}=await call('settle',teacher));
   assert.equal(state.metrics.enrolled,30);
   assert.equal(state.submitted,30);
@@ -460,15 +462,15 @@ test('the built online pages support gated teacher entry, student joining, and r
   const html=await fetch(origin).then(res=>res.text());
   const clientCode=html.split('<script>')[1].split('</script>')[0];
   assert(html.includes('认识左栏的三个功能'));
-  function client(search='',local=new Map()){
+  function client(search='',local=new Map(),request=fetch){
     const box={innerHTML:'',focus(){},classList:{add(){},remove(){}}};
     const session=new Map();
     const cache=map=>({getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)});
     const global={
-      assert,password,crypto,AbortController,AbortSignal,URLSearchParams,console,
-      fetch:(path,options)=>fetch(new URL(path,origin),options),
+      assert,password,crypto,TypeError,AbortController,AbortSignal,URLSearchParams,console,
+      fetch:(path,options)=>request(new URL(path,origin),options),
       location:{protocol:'http:',search,origin,pathname:'/'},
-      setInterval:()=>{},setTimeout:()=>{},clearTimeout:()=>{},Image:class {},
+      setInterval:()=>{},setTimeout:(fn,delay)=>delay<1000?setImmediate(fn):null,clearTimeout:()=>{},Image:class {},
       window:{scrollTo(){}},localStorage:cache(local),sessionStorage:cache(session),
       document:{querySelector:()=>box,querySelectorAll:()=>[],addEventListener(){},body:box}
     };
@@ -490,7 +492,19 @@ test('the built online pages support gated teacher entry, student joining, and r
   assert.match(code,/^[A-F0-9]{8}$/);
   assert(teacher.box.innerHTML.includes('复制学生入课链接'));
   assert.equal(teacher.run('classroomInvite(teacherData.code)'),origin+'/?class='+code);
-  const a=client('?class='+code);
+  const sends={join:[], 'team-join':[]};
+  const a=client('?class='+code,new Map(),async (url,options)=>{
+    const body=options?.body&&JSON.parse(options.body);
+    const tracked=sends[body?.action];
+    if(!tracked)return fetch(url,options);
+    tracked.push(options.body);
+    if(tracked.length>1)return fetch(url,options);
+    if(body.action==='team-join')return Response.json({error:'Temporary service outage'},{status:503});
+    const response=await fetch(url,options);
+    assert.equal(response.status,200);
+    await response.text();
+    throw new TypeError('The first successful response was lost');
+  });
   await a.run('checkClassroom()');
   assert(a.box.innerHTML.includes('领蛋并加入班级')&&a.box.innerHTML.includes('value="'+code+'"'));
   for(const [client,nick] of [[a,'同学甲'],[b,'同学乙']]){
@@ -503,6 +517,10 @@ test('the built online pages support gated teacher entry, student joining, and r
   await b.run("localForm.groupCode='0123';action({dataset:{action:'team-join'}})");
   const team=a.run('studentData.me.team');
   assert.equal(b.run('studentData.me.team'),team);
+  for(const bodies of Object.values(sends)){
+    assert.equal(bodies.length,2);
+    assert.equal(bodies[0],bodies[1]);
+  }
   a.run("view='class';render()");
   assert(a.box.innerHTML.includes('等待老师开始'));
   a.run("view='team';render()");

@@ -789,19 +789,33 @@ async function checkClassroom(showProgress=false){
 }
 async function api(action,session={},args={}){
   if(location.protocol==='file:')throw new Error('请通过老师发的课堂网址打开。');
-  const ctl=new AbortController();
-  const deadline=setTimeout(()=>ctl.abort(),action==='state'?8500:15000);
-  try{
-    const result=await fetch(classroomEndpoint(),{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({action,code:session.code,credential:session.credential,args}),signal:ctl.signal,cache:'no-store'});
-    let payload;
-    try{payload=await result.json();}catch{throw new Error('当前链接没有可用的班级服务，请确认部署版本。');}
-    if(!result.ok){const err=new Error(payload.error||'同步失败，请重试。');err.status=result.status;throw err;}
-    return payload;
-  }catch(err){
-    if(err.name==='AbortError'||err instanceof TypeError)throw new Error('连接超时或网络中断，请保留草稿并重试。');
-    throw err;
-  }finally{clearTimeout(deadline);}
+  const canRetry=(action==='join'&&Boolean(args.joinKey))||
+    ['team-join','team-leave','team-confirm','vote'].includes(action);
+  const body=JSON.stringify({action,code:session.code,credential:session.credential,args});
+  const attempts=canRetry?3:1;
+  for(let attempt=0;attempt<attempts;attempt++){
+    const ctl=new AbortController();
+    const deadline=setTimeout(()=>ctl.abort(),action==='state'?8500:15000);
+    try{
+      const result=await fetch(classroomEndpoint(),{method:'POST',headers:{'Content-Type':'application/json'},
+        body,signal:ctl.signal,cache:'no-store'});
+      const payload=await result.json().catch(error=>{
+        if(error.name==='AbortError'||error instanceof TypeError)throw error;
+        return null;
+      });
+      if(result.ok&&payload)return payload;
+      const err=new Error(payload?.error||(payload?'同步失败，请重试。':'当前链接没有可用的班级服务，请确认部署版本。'));
+      err.status=result.status;
+      throw err;
+    }catch(err){
+      const interrupted=err.name==='AbortError'||err instanceof TypeError;
+      if(attempt+1===attempts||(!interrupted&&![502,503,504].includes(err.status))){
+        if(interrupted)throw new Error('连接超时或网络中断，请保留草稿并重试。');
+        throw err;
+      }
+    }finally{clearTimeout(deadline);}
+    await new Promise(resolve=>setTimeout(resolve,300+Math.floor(Math.random()*700)));
+  }
 }
 function activelyEditing(){return Boolean(modalKind||document.activeElement?.isContentEditable||['TEXTAREA','INPUT','SELECT'].includes(document.activeElement?.tagName));}
 function canRefresh(){return !activelyEditing()&&!pointerHeld&&Date.now()>=noRefreshUntil;}
