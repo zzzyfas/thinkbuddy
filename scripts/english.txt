@@ -430,6 +430,7 @@
 课堂设置|Class settings
 宠物温和提醒|Gentle pet reminders
 投票与发言在班内同步，宠物和背包保存在此浏览器。|Votes and posts sync across the class. Your pet and inventory stay in this browser.
+加入新课堂|New class
 开始另一场课堂|Join another class
 开始另一场课堂？|Join another class?
 新场次从导学开始。重新进入时从 0 金币开始。思考记录、宠物、装扮和背包会保留。|The next class starts with the introduction and 0 coins. Your notes, pet, outfit, and inventory carry over.
