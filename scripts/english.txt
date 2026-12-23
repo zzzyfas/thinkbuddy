@@ -432,7 +432,7 @@
 投票与发言在班内同步，宠物和背包保存在此浏览器。|Votes and posts sync across the class. Your pet and inventory stay in this browser.
 开始另一场课堂|Join another class
 开始另一场课堂？|Join another class?
-新场次从导学开始。当前课会保留在思考记录，宠物、装扮、背包与余额会带到新一场。|The next class starts with the introduction. This lesson stays in My notes, and your pet, outfit, inventory, and coins carry over.
+新场次从导学开始。重新进入时从 0 金币开始。思考记录、宠物、装扮和背包会保留。|The next class starts with the introduction and 0 coins. Your notes, pet, outfit, and inventory carry over.
 开始新场次|Join a new class
 功能导览和概念|Getting started and key concept
 判断演示与独立思考|Worked example and individual thinking

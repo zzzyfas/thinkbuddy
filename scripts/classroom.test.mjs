@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:net';
+import {roomEndpoint} from '../lib/room-api.mjs';
 import {spawn} from 'node:child_process';
 import {readFile} from 'node:fs/promises';
 import {runInNewContext} from 'node:vm';
@@ -362,6 +363,85 @@ test('EdgeOne Data API adapter detects conflicting updates and revalidates befor
   assert.equal(Object.keys((await storage.read(room.code)).members).length,2);
 });
 
+test('30 simultaneous students join, form five groups, regroup and vote through the EdgeOne storage adapter',async ()=>{
+  const {postgresStore}=await import('../lib/postgres-store.mjs');
+  const records=new Map();
+  let conflicts=0, gate;
+  const send=async (url,init)=>{
+    const code=url.searchParams.get('code')?.slice(3);
+    if(init.method==='DELETE')return new Response(null,{status:204});
+    if(init.method==='POST'){
+      const row=JSON.parse(init.body);
+      records.set(row.code,row);
+      return new Response(null,{status:204});
+    }
+    const row=records.get(code);
+    if(init.method==='GET'){
+      const snapshot=structuredClone(row);
+      if(gate?.remaining>0){
+        const batch=gate;
+        if(--batch.remaining===0)batch.release();
+        await batch.pending;
+      }
+      await new Promise(resolve=>setTimeout(resolve,10));
+      return Response.json(snapshot?[snapshot]:[]);
+    }
+    await new Promise(resolve=>setTimeout(resolve,10));
+    if(url.searchParams.get('revision')!=='eq.'+row.revision){
+      conflicts++;
+      return Response.json([]);
+    }
+    Object.assign(row,JSON.parse(init.body));
+    return Response.json([{revision:row.revision}]);
+  };
+  const password='test-30-students-key';
+  const handle=roomEndpoint({teacherPassword:password,storage:postgresStore('https://example.invalid','fixture',{send})});
+  async function call(action,session={},args={},status=200){
+    const response=await handle(new Request('https://example.invalid/api/classroom',{method:'POST',
+      headers:{'content-type':'application/json'},body:JSON.stringify({action,...session,args})}));
+    const payload=await response.json();
+    assert.equal(response.status,status,action+' '+(payload.error||''));
+    return payload;
+  }
+  function simultaneous(items,send){
+    const {promise,resolve}=Promise.withResolvers();
+    gate={remaining:items.length,pending:promise,release:resolve};
+    return Promise.all(items.map(send));
+  }
+  const {access}=await call('teacher-login',{}, {password});
+  const {session:teacher}=await call('create',{credential:access},{title:'30 students'});
+  const students=await simultaneous(Array.from({length:30},(_,i)=>i),async i=>{
+    const {session}=await call('join',{code:teacher.code},{name:'Student '+(i+1)});
+    return session;
+  });
+  assert.equal(new Set(students.map(s=>s.credential)).size,30);
+  const groupCode=i=>String(3010+Math.floor(i/6));
+  await simultaneous(students,(session,i)=>call('team-join',session,{code:groupCode(i)}));
+  let {state}=await call('state',teacher);
+  assert.equal(state.metrics.enrolled,30);
+  assert.equal(state.metrics.grouped,30);
+  assert.equal(state.teams.length,5);
+  assert(state.teams.every(team=>team.count===6&&!team.confirmed));
+  await call('team-join',students[0],{code:groupCode(6)},409);
+  await call('open',teacher,{},409);
+  const movers=students.filter((_,i)=>i%6===0);
+  await simultaneous(movers,session=>call('team-leave',session));
+  await simultaneous(movers,(session,i)=>call('team-join',session,{code:groupCode(((i+1)%5)*6)}));
+  const snapshots=await Promise.all(students.map(session=>call('state',session).then(r=>r.state)));
+  const leaders=students.filter((_,i)=>snapshots[i].me.teamLead);
+  assert.equal(leaders.length,5);
+  assert(snapshots.every(s=>s.teams.find(team=>team.id===s.me.team).count===6));
+  await simultaneous(leaders,session=>call('team-confirm',session,{ready:true}));
+  await call('open',teacher);
+  await call('advance',teacher,{stage:1});
+  await simultaneous(students,session=>call('vote',session,{choice:'solo'}));
+  ({state}=await call('settle',teacher));
+  assert.equal(state.metrics.enrolled,30);
+  assert.equal(state.submitted,30);
+  assert(state.result.teams.every(team=>team.points===2));
+  assert(conflicts>=29);
+});
+
 test('the built online pages support gated teacher entry, student joining, and roster refresh',async t=>{
   const port=await ephemeralPort();
   const password='fixture-only-live-teacher-key';
@@ -380,9 +460,9 @@ test('the built online pages support gated teacher entry, student joining, and r
   const html=await fetch(origin).then(res=>res.text());
   const clientCode=html.split('<script>')[1].split('</script>')[0];
   assert(html.includes('认识左栏的三个功能'));
-  function client(search=''){
+  function client(search='',local=new Map()){
     const box={innerHTML:'',focus(){},classList:{add(){},remove(){}}};
-    const local=new Map(),session=new Map();
+    const session=new Map();
     const cache=map=>({getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)});
     const global={
       assert,password,crypto,AbortController,AbortSignal,URLSearchParams,console,
@@ -394,9 +474,9 @@ test('the built online pages support gated teacher entry, student joining, and r
     };
     const world={};
     runInNewContext(clientCode+'\nworld.run=code=>eval(code);', {...global,world});
-    return {run:world.run,box};
+    return {run:world.run,box,local};
   }
-  assert.deepEqual(await fetch(origin+'/api/classroom').then(r=>r.json()),{ready:true,version:'8.1'});
+  assert.deepEqual(await fetch(origin+'/api/classroom').then(r=>r.json()),{ready:true,version:C.version});
   const teacher=client(),b=client();
   await teacher.run('checkClassroom()');
   await teacher.run("action({dataset:{action:'teacher'}})");
@@ -460,6 +540,35 @@ test('the built online pages support gated teacher entry, student joining, and r
   const soloPage=a.run('independentPage(studentData)');
   assert(soloPage.indexOf('作答提示与 AI 引导')<soloPage.indexOf('上一阶段'));
   assert(soloPage.includes('思考提示')&&soloPage.includes('aria-label="加分规则"'));
+  await teacher.run("teacherAction('advance',{stage:1})");
+  await a.run("studentAction('vote',{choice:'solo'})");
+  await b.run("studentAction('vote',{choice:'solo'})");
+  await teacher.run("teacherAction('settle')");
+  await a.run('sync(true)');
+  a.run("s.resultSeen=true;applyState(studentData);s.inventory.berry=1;persist()");
+  assert.equal(a.run('s.coins'),2);
+  const refreshed=client('?class='+code,a.local);
+  assert.equal(refreshed.run('s.coins'),2);
+  await refreshed.run('sync(true)');
+  while(refreshed.run('polling'))await new Promise(resolve=>setImmediate(resolve));
+  const member=refreshed.run('studentData.me.id');
+  await refreshed.run("action({dataset:{action:'reset'}})");
+  assert.equal(refreshed.run('s.coins'),0);
+  assert.equal(refreshed.run('s.ledger.length'),0);
+  assert.equal(refreshed.run('s.inventory.berry'),1);
+  await refreshed.run("serverReady=true;join()");
+  assert.equal(refreshed.run('studentData.me.id'),member);
+  refreshed.run('s.resultSeen=true;applyState(studentData)');
+  assert.equal(refreshed.run('s.coins'),0);
+  await teacher.run('sync(true)');
+  assert.equal(teacher.run('teacherData.metrics.enrolled'),2);
+  await teacher.run("teacherAction('create',{title:'另一场课堂'})");
+  const newCode=teacher.run('teacherData.code');
+  await refreshed.run("action({dataset:{action:'reset'}})");
+  await refreshed.run("localForm.code='"+newCode+"';join()");
+  assert.equal(refreshed.run('s.coins'),0);
+  assert.equal(refreshed.run('studentData.code'),newCode);
+  assert.equal(refreshed.run('s.inventory.berry'),1);
   await b.run("action({dataset:{action:'teacher'}})");
   assert(b.box.innerHTML.includes('data-form="password"'));
   assert(!b.box.innerHTML.includes('教师控制台'));

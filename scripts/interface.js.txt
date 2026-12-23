@@ -693,7 +693,7 @@ function openSettings(){
     +btn('开始另一场课堂','new-lesson','danger'));
 }
 function openReset(){
-  openModal('开始另一场课堂？','<p>新场次从导学开始。当前课会保留在思考记录，宠物、装扮、背包与余额会带到新一场。</p>'
+  openModal('开始另一场课堂？','<p>新场次从导学开始。重新进入时从 0 金币开始。思考记录、宠物、装扮和背包会保留。</p>'
     +btn('开始新场次','reset','danger'));
 }
 function viewSelect(target){
@@ -789,7 +789,8 @@ async function checkClassroom(showProgress=false){
 }
 async function api(action,session={},args={}){
   if(location.protocol==='file:')throw new Error('请通过老师发的课堂网址打开。');
-  const ctl=new AbortController(),deadline=setTimeout(()=>ctl.abort(),8500);
+  const ctl=new AbortController();
+  const deadline=setTimeout(()=>ctl.abort(),action==='state'?8500:15000);
   try{
     const result=await fetch(classroomEndpoint(),{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({action,code:session.code,credential:session.credential,args}),signal:ctl.signal,cache:'no-store'});
@@ -915,12 +916,15 @@ async function join(){
       let attempt=s.drafts.joinAttempt;
       if(!attempt||attempt.code!==code||attempt.name!==name){
         const bytes=new Uint8Array(32);crypto.getRandomValues(bytes);
-        attempt={code,name,key:Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join('')};
+        const key=s.online?.code===code?s.online.credential:Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join('');
+        attempt={code,name,key};
         s.drafts.joinAttempt=attempt;persist();
       }
       const pet=sharedPet(pick,C.clean(localForm.petName,12)||petDef(pick).name);
       const response=await api('join',{code},{name,joinKey:attempt.key,pet});
       delete s.drafts.joinAttempt;
+      s.coins=learnerDefault.coins;
+      s.ledger=[];
       studentData=response.state;s.online=response.session;
     s.mode='class';
     const room=currentInfo();
@@ -1043,9 +1047,11 @@ async function action(el){
     case 'show-pet':openModal('我的伙伴',petCard());break;
     case 'new-lesson':openReset();break;
     case 'reset':{
+      if(busy)return;
+      writeVersion++;
       const old=[...(s.legacy||[]),...archiveRows().map(([label,value])=>['上次课堂 · '+label,value])].slice(-21);
       const carry={};
-      for(const k of ['nickname','petName','pet','coins','growth','sat','owned','equip','skin','inventory','ledger','earned','reminders'])carry[k]=s[k];
+      for(const k of ['nickname','petName','pet','growth','sat','owned','equip','skin','inventory','earned','reminders','online'])carry[k]=s[k];
       s={...clone(learnerDefault),...carry,legacy:old};studentData=null;syncMessage='';persist();closeModal();viewSelect('welcome');break;
     }
     case 'pick':pick=petDef(v).id;render();break;
@@ -1170,7 +1176,7 @@ function releasePointer(){pointerHeld=false;noRefreshUntil=Date.now()+280;}
 document.addEventListener('pointerup',releasePointer,true);
 document.addEventListener('pointercancel',releasePointer,true);
 document.addEventListener('focusout',()=>setTimeout(renderWhenIdle,320));
-setInterval(()=>{void sync();renderWhenIdle();},2000);
+setInterval(()=>{void sync();renderWhenIdle();},1750+Math.floor(Math.random()*501));
 setInterval(()=>{
   updateClock();
   if(!s.joined||!s.reminders||view!=='class'||s.growth<2||s.reminderCount>=2||s.reminded.includes(s.stage)

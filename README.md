@@ -1,6 +1,6 @@
-# 思伴 v8.1 · 联机课堂
+# 思伴 v8.1.1 · 联机课堂
 
-从 v7.2 迭代。主要任务、收益条件、题面和操作直接显示，详细说明在相应位置按需展开。课堂沿用原有流程、金币奖励、宠物和思考记录。使用同一浏览器和同一网址时，已有的本机存档继续有效。浏览器会按页面来源保存数据，换网址或下载新 HTML 时可能使用另一份存档。
+从 v7.2 迭代。主要任务、收益条件、题面和操作直接显示，详细说明在相应位置按需展开。每次主动开始另一场课堂时，金币和金币记录归零，思考记录、宠物、装扮和背包保留。刷新已加入的课堂会继续原场次。浏览器会按页面来源保存数据，换网址或下载新 HTML 时可能使用另一份存档。
 
 ## 加入联机课堂
 
@@ -28,7 +28,7 @@ npm run test:lan
 
 本包含 EdgeOne 云函数和 PostgreSQL 建表脚本。数据库获批后，在 EdgeOne 创建数据库并执行 `schema.sql`，绑定到项目时将变量前缀设为 `TB_PG`，在测试环境配置服务端 `TB_TEACHER_PASSWORD`（至少 12 个字符）。云函数通过 `TB_PG_URL` 和 `TB_PG_SECRET_KEY` 使用数据库，网页访问同源接口 `/api/classroom`。
 
-`edgeone.json` 指定构建命令 `npm run build` 与输出目录 `dist`。完成数据库绑定与部署后，教师可开设公网课堂。使用原有数据库表和课程数据结构。绑定后部署，确认 `/api/classroom` 返回 `ready: true` 和 `version: "8.1"`，再用测试网址实测教师建课、学生入课、分组与投票，检查不同设备的名单和结算是否一致。控制台说明见 [腾讯云 Makers PostgreSQL 快速开始](https://cloud.tencent.com.cn/document/product/1552/142058)。
+`edgeone.json` 指定构建命令 `npm run build` 与输出目录 `dist`。完成数据库绑定与部署后，教师可开设公网课堂。使用原有数据库表和课程数据结构。绑定后部署，确认 `/api/classroom` 返回 `ready: true` 和 `version: "8.1.1"`，再用测试网址实测教师建课、学生入课、分组与投票，检查不同设备的名单和结算是否一致。控制台说明见 [腾讯云 Makers PostgreSQL 快速开始](https://cloud.tencent.com.cn/document/product/1552/142058)。
 
 ## 数据与验证
 
